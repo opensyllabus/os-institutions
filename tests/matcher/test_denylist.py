@@ -1,6 +1,14 @@
+import pandas as pd
 import pytest
 
-from os_institutions.matcher.build import build_table, normalize_urls
+from os_institutions.matcher.build import (
+    build_domain_references,
+    build_google_site_references,
+    build_path_references,
+    build_table,
+    build_url_references,
+    institution_sites,
+)
 from os_institutions.matcher.denylist import google_site_key, is_shared_host
 from os_institutions.matcher.matcher import InstitutionMatcher
 
@@ -65,15 +73,49 @@ def test_not_shared_host(key):
     assert not is_shared_host(key)
 
 
-def test_normalize_urls_drops_shared_hosts():
-    urls = normalize_urls(
-        [
-            'https://www.linkedin.com/redir/redirect?url=http%3A%2F%2Fwww.nuga.com.ng',
-            'https://www.nuga.com.ng/',
-        ]
+def test_url_references_drop_shared_hosts():
+    df = pd.DataFrame(
+        {
+            'urls': [
+                [
+                    'https://www.linkedin.com/redir/redirect?url=http%3A%2F%2Fwww.nuga.com.ng',
+                    'https://www.nuga.com.ng/',
+                ]
+            ]
+        }
     )
 
-    assert urls == ['nuga.com.ng', 'nuga.com.ng']
+    assert list(build_url_references(df)['ref']) == ['nuga.com.ng']
+
+
+def test_url_reference_sources_and_precedence():
+    # Two institutions on one Google Site: both give the key
+    # `sites.google.com/view/s`.
+    df = pd.DataFrame(
+        {
+            'urls': [
+                ['https://sites.google.com/view/s/home'],
+                ['https://sites.google.com/view/s/page'],
+            ]
+        }
+    )
+
+    # Each source can be read on its own. The URL repair drops a Google Site,
+    # so only the Google Sites source has a key for it.
+    sites = institution_sites(df)
+    assert build_domain_references(sites).empty
+    assert build_path_references(sites).empty
+    assert list(build_google_site_references(sites)['ref']) == [
+        'sites.google.com/view/s',
+        'sites.google.com/view/s',
+    ]
+
+    # Combined, a key is listed once and the first institution keeps it.
+    # `build_table` keeps the last duplicate, so plain concatenation would
+    # hand the key to institution 1.
+    refs = build_url_references(df)
+    assert refs['ref'].is_unique
+    assert dict(zip(refs['ref'], refs['idx']))['sites.google.com/view/s'] == 0
 
 
 def _matcher(rows):

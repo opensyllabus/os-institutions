@@ -2,16 +2,13 @@ from dataclasses import dataclass, fields
 
 from os_normalizer.institution import normalize_school_name
 from os_normalizer.uri import (
-    get_base_domain_url,
-    get_domain_url,
     get_email_base_domain_url,
     get_email_domain_url,
-    get_full_url,
-    repair_url,
 )
 
 from os_institutions.matcher import format
-from os_institutions.matcher.denylist import google_site_key, is_shared_host
+from os_institutions.matcher.denylist import is_shared_host
+from os_institutions.matcher.site_url import SiteUrl
 
 
 @dataclass
@@ -109,29 +106,33 @@ class InstitutionMatcher:
         if unitid is not None and (match := self.lookup(str(unitid))):
             return match
 
-        # Before repair_url, which drops Google Sites URLs
-        if match := self.lookup(google_site_key(url)):
-            return match
-        if match := self.lookup(google_site_key(source_url)):
-            return match
-
-        url = repair_url(url)
-        source_url = repair_url(source_url)
+        site = SiteUrl(url)
+        source_site = SiteUrl(source_url)
         school_name = normalize_school_name(school_name)
 
-        if match := self.lookup(get_full_url(url)):
+        # Before the repair, which drops Google Sites URLs
+        if match := self.lookup(site.google_site_key):
             return match
-        if match := self.lookup(get_full_url(source_url)):
+        if match := self.lookup(source_site.google_site_key):
             return match
-        if match := self.lookup(get_domain_url(url)):
+
+        # Try registered path prefix of `site` (`d/a/b`, then `d/a`)
+        for key in site.prefix_keys:
+            if match := self.lookup(key):
+                return match
+        for key in source_site.prefix_keys:
+            if match := self.lookup(key):
+                return match
+
+        if match := self.lookup(site.domain):
             return match
-        if match := self.lookup(get_domain_url(source_url)):
+        if match := self.lookup(source_site.domain):
             return match
         if match := self.lookup(school_name):
             return match
-        if match := self.lookup(get_base_domain_url(url)):
+        if match := self.lookup(site.base_domain):
             return match
-        if match := self.lookup(get_base_domain_url(source_url)):
+        if match := self.lookup(source_site.base_domain):
             return match
         if match := self.lookup(get_email_domain_url(email)):
             return match
