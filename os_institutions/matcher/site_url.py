@@ -25,7 +25,7 @@ from os_normalizer.uri import (
     repair_url,
 )
 
-from os_institutions.matcher.denylist import google_site_key, is_shared_host
+from os_institutions.matcher.denylist import google_site_key
 
 _EXTENSION = re.compile(r'\.(html?|php|aspx?|jsp|cfm|shtml)$')
 _INDEX = {'index', 'default'}
@@ -105,10 +105,6 @@ class SiteUrl:
             f'{self.domain}/' + '/'.join(self.segments[:i])
             for i in range(len(self.segments), 0, -1)
         ]
-
-    @property
-    def is_shared_host(self) -> bool:
-        return is_shared_host(self.key)
 
     @property
     def google_site_key(self) -> str | None:

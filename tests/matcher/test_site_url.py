@@ -13,7 +13,6 @@ def test_properties():
     assert u.key == 'dal.ca/faculty/law'
     assert u.is_valid
     assert not u.is_bare
-    assert not u.is_shared_host
     assert u.google_site_key is None
 
 
@@ -31,7 +30,6 @@ def test_invalid(raw):
     assert u.segments == ()
     assert u.key is None
     assert u.prefix_keys == []
-    assert not u.is_shared_host
 
 
 @pytest.mark.parametrize(
@@ -95,10 +93,6 @@ def test_google_site_key_reads_the_raw_url():
     assert not u.is_valid
     assert u.key is None
 
-
-def test_shared_host():
-    assert SiteUrl('https://www.facebook.com/dal').is_shared_host
-    assert SiteUrl('https://www.facebook.com').is_shared_host
 
 
 def test_repair_adds_a_missing_scheme():
