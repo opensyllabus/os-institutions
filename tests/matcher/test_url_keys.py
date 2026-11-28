@@ -249,6 +249,58 @@ def test_campus_deep_path_and_landing_page():
     )
 
 
+def test_nested_prefix_keys_sti():
+    # sti.edu: one folder (`/campuses`) holds an index page and a dozen
+    # campuses. A link needs the longest registered prefix: its campus if it
+    # has one, else the folder, else the domain.
+    m, table = make(
+        ('STI', ['https://www.sti.edu/']),
+        ('STI Campuses', ['https://www.sti.edu/campuses']),
+        ('STI College Bacoor', ['https://www.sti.edu/campuses/bacoor']),
+        ('STI College Sta. Mesa', ['https://www.sti.edu/campuses/stamesa']),
+    )
+    link = 'https://www.sti.edu/campuses/bacoor/admissions'
+    assert path_prefix_keys(link) == [
+        'sti.edu/campuses/bacoor/admissions',
+        'sti.edu/campuses/bacoor',
+        'sti.edu/campuses',
+    ]
+    assert name(m, url=link) == 'STI College Bacoor'
+    assert (
+        name(m, url='https://www.sti.edu/campuses/stamesa/news/x')
+        == 'STI College Sta. Mesa'
+    )
+    assert name(m, url='https://www.sti.edu/campuses/other') == 'STI Campuses'
+    assert name(m, url='https://www.sti.edu/about') == 'STI'
+
+
+def test_mixed_depth_prefix_keys_anahuac():
+    # anahuac.mx: most campuses are one segment deep (`/cancun`), Xalapa is
+    # two (`/veracruz/xalapa`). A fixed-depth key would lose one or the other.
+    m, table = make(
+        ('Universidad Anáhuac', ['https://www.anahuac.mx/']),
+        ('Anáhuac Cancún', ['https://www.anahuac.mx/cancun/']),
+        ('Anáhuac Puebla', ['https://www.anahuac.mx/puebla/']),
+        ('Anáhuac Xalapa', ['https://www.anahuac.mx/veracruz/xalapa']),
+    )
+    assert 'anahuac.mx/cancun' in table
+    assert 'anahuac.mx/veracruz/xalapa' in table
+    assert 'anahuac.mx/veracruz' not in table
+    assert (
+        name(m, url='https://www.anahuac.mx/cancun/admision')
+        == 'Anáhuac Cancún'
+    )
+    assert (
+        name(m, url='https://www.anahuac.mx/veracruz/xalapa/admision')
+        == 'Anáhuac Xalapa'
+    )
+    # No school registered /veracruz itself: the link falls to the domain.
+    assert (
+        name(m, url='https://www.anahuac.mx/veracruz/other')
+        == 'Universidad Anáhuac'
+    )
+
+
 def test_deep_path_under_excluded_prefix_is_kept():
     # `/content` alone says nothing, but `/content/71` is a campus of its own
     # (CPSU); only the bare excluded prefix is dropped.

@@ -1,7 +1,12 @@
 import pandas as pd
 import pytest
 
-from os_institutions.matcher.build import build_table, build_url_references
+from os_institutions.matcher.build import (
+    build_domain_path_references,
+    build_google_site_references,
+    build_table,
+    build_url_references,
+)
 from os_institutions.matcher.denylist import google_site_key, is_shared_host
 from os_institutions.matcher.matcher import InstitutionMatcher
 
@@ -79,6 +84,37 @@ def test_url_references_drop_shared_hosts():
     )
 
     assert list(build_url_references(df)['ref']) == ['nuga.com.ng']
+
+
+def test_url_reference_sources_and_precedence():
+    # `/s/home` is the site's landing page, so its domain/path key is the
+    # same as the Google Site key `sites.google.com/view/s` that both
+    # institutions produce.
+    df = pd.DataFrame(
+        {
+            'urls': [
+                ['https://sites.google.com/view/s/home'],
+                ['https://sites.google.com/view/s/page'],
+            ]
+        }
+    )
+
+    # Each source can be read on its own. Pages of a Google Site are shared
+    # host keys, so only the landing page's key survives in domain/path.
+    domain_path = build_domain_path_references(df)
+    assert list(domain_path['ref']) == ['sites.google.com/view/s']
+    assert list(domain_path['idx']) == [0]
+    assert list(build_google_site_references(df)['ref']) == [
+        'sites.google.com/view/s',
+        'sites.google.com/view/s',
+    ]
+
+    # Combined: the domain/path owner (0) wins over Google Sites, and a key is
+    # listed once. `build_table` keeps the last duplicate, so plain
+    # concatenation would hand the key to institution 1.
+    refs = build_url_references(df)
+    assert refs['ref'].is_unique
+    assert dict(zip(refs['ref'], refs['idx']))['sites.google.com/view/s'] == 0
 
 
 def _matcher(rows):

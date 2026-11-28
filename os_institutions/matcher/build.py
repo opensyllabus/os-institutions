@@ -59,11 +59,15 @@ def as_list(values):
     return list(values)
 
 
-def build_url_references(df):
-    """Build canonical URL references for institutions.
+def as_references(pairs):
+    """`(idx, ref)` pairs as a references frame."""
+    refs = pd.DataFrame(list(pairs), columns=["idx", "ref"])
+    refs["idx"] = refs["idx"].astype("Int64")
+    return refs
 
-    Domain and path keys are derived in `url_keys`.
-    """
+
+def build_domain_path_references(df):
+    """Domain and path keys of every institution URL, see `url_keys`."""
     rows = (
         (
             idx,
@@ -77,16 +81,35 @@ def build_url_references(df):
     )
     table = url_keys.build_url_key_table(rows)
     # Keys on shared hosts (facebook.com, ...) would match every page there
-    table = {k: i for k, i in table.items() if not is_shared_host(k)}
-    # One Google Site is one owner's, see `google_site_key`
-    for idx, urls in zip(df.index, df["urls"]):
-        for url in as_list(urls):
-            if key := google_site_key(url):
-                table.setdefault(key, idx)
-    refs = pd.DataFrame({"idx": list(table.values()), "ref": list(table)})
-    refs["idx"] = refs["idx"].astype("Int64")
+    return as_references(
+        (idx, key) for key, idx in table.items() if not is_shared_host(key)
+    )
 
-    return refs
+
+def build_google_site_references(df):
+    """One Google Site is one owner's, see `google_site_key`."""
+    return as_references(
+        (idx, key)
+        for idx, urls in zip(df.index, df["urls"])
+        for url in as_list(urls)
+        if (key := google_site_key(url))
+    )
+
+
+def build_url_references(df):
+    """Build canonical URL references for institutions.
+
+    A key found by more than one source goes to the first source listed.
+    """
+    refs = pd.concat(
+        [
+            build_domain_path_references(df),
+            build_google_site_references(df),
+        ]
+    )
+    return refs.drop_duplicates(subset="ref", keep="first").reset_index(
+        drop=True
+    )
 
 
 def build_name_references(df):
