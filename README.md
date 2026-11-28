@@ -205,8 +205,10 @@ Bump `version` in `pyproject.toml`, merge, and check out the merged commit
 file is missing. Pass `-- --assets DIR --sources-file FILE` to release files
 built elsewhere (`DIR` holds `matcher.json.gz`, `institutions.parquet` and the
 six source files by their asset names); the JSON file becomes `sources` in the
-manifest. Pushing the tag runs [`release.yml`](./.github/workflows/release.yml),
-which only checks it against `pyproject.toml` and reruns CI.
+manifest. Before publishing, you can run
+[`release.yml`](./.github/workflows/release.yml) by hand from the Actions tab
+on the branch to release, with the tag as input; it checks the tag against
+`pyproject.toml` and reruns CI, and needs no existing tag.
 
 The source files ship with the release so the next one can reuse them:
 `task sources:restore TAG=vX.Y.Z` (needs `gh` and the `docker:build:dvc`
