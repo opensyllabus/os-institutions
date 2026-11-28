@@ -7,7 +7,7 @@ from os_institutions.matcher.build import (
     build_path_references,
     build_table,
     build_url_references,
-    parse_institution_urls,
+    institution_sites,
 )
 from os_institutions.matcher.denylist import google_site_key, is_shared_host
 from os_institutions.matcher.matcher import InstitutionMatcher
@@ -89,9 +89,8 @@ def test_url_references_drop_shared_hosts():
 
 
 def test_url_reference_sources_and_precedence():
-    # `/s/home` is the site's landing page, so its domain/path key is the
-    # same as the Google Site key `sites.google.com/view/s` that both
-    # institutions produce.
+    # Two institutions on one Google Site: both give the key
+    # `sites.google.com/view/s`.
     df = pd.DataFrame(
         {
             'urls': [
@@ -101,22 +100,19 @@ def test_url_reference_sources_and_precedence():
         }
     )
 
-    # Each source can be read on its own. `sites.google.com` is a shared
-    # host, and so are the pages of a Google Site: only the landing page's
-    # path key survives.
-    parsed = parse_institution_urls(df)
-    assert build_domain_references(parsed).empty
-    paths = build_path_references(parsed)
-    assert list(paths['ref']) == ['sites.google.com/view/s']
-    assert list(paths['idx']) == [0]
-    assert list(build_google_site_references(df)['ref']) == [
+    # Each source can be read on its own. The URL repair drops a Google Site,
+    # so only the Google Sites source has a key for it.
+    sites = institution_sites(df)
+    assert build_domain_references(sites).empty
+    assert build_path_references(sites).empty
+    assert list(build_google_site_references(sites)['ref']) == [
         'sites.google.com/view/s',
         'sites.google.com/view/s',
     ]
 
-    # Combined: the domain/path owner (0) wins over Google Sites, and a key is
-    # listed once. `build_table` keeps the last duplicate, so plain
-    # concatenation would hand the key to institution 1.
+    # Combined, a key is listed once and the first institution keeps it.
+    # `build_table` keeps the last duplicate, so plain concatenation would
+    # hand the key to institution 1.
     refs = build_url_references(df)
     assert refs['ref'].is_unique
     assert dict(zip(refs['ref'], refs['idx']))['sites.google.com/view/s'] == 0
