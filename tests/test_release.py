@@ -230,6 +230,37 @@ def test_download_fetches_every_asset(server):
     assert all(p.exists() for p in paths.values())
 
 
+def test_download_can_include_the_sources(server):
+    server.releases['v1.0.0'].update(
+        {name: name.encode() for name in release.SOURCES}
+    )
+    sums = ''.join(
+        f'{hashlib.sha256(data).hexdigest()}  {name}\n'
+        for name, data in server.releases['v1.0.0'].items()
+        if name != 'SHA256SUMS'
+    )
+    server.releases['v1.0.0']['SHA256SUMS'] = sums.encode()
+    assert set(os_institutions.download('1.0.0')) == set(release.ASSETS)
+    paths = os_institutions.download('1.0.0', sources=True)
+    assert set(paths) == set(release.ASSETS) | set(release.SOURCES)
+    assert paths['ror.parquet'].read_bytes() == b'ror.parquet'
+
+
+def test_sources_are_the_six_stage_outputs():
+    assert release.SOURCES == tuple(
+        f'{stage}.parquet'
+        for stage in (
+            'ror_dist',
+            'ror',
+            'wikidata_dist',
+            'wikidata',
+            'wikipedia',
+            'ipeds',
+        )
+    )
+    assert not set(release.SOURCES) & set(release.ASSETS)
+
+
 def test_public_names():
     assert os_institutions.Institution and os_institutions.__version__
 

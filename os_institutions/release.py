@@ -19,6 +19,16 @@ REPO = 'opensyllabus/os-institutions'
 DOWNLOAD_BASE = f'https://github.com/{REPO}/releases/download'
 API_BASE = 'https://api.github.com'
 ASSETS = ('matcher.json.gz', 'institutions.parquet', 'manifest.json')
+# The pipeline inputs, shipped with each release for reuse by the next one
+# (scripts/restore_sources.sh). Not part of ASSETS: users do not need them.
+SOURCES = (
+    'ror_dist.parquet',
+    'ror.parquet',
+    'wikidata_dist.parquet',
+    'wikidata.parquet',
+    'wikipedia.parquet',
+    'ipeds.parquet',
+)
 SUMS = 'SHA256SUMS'
 
 
@@ -164,9 +174,13 @@ def fetch(asset: str, version: str | None = None) -> Path:
     )
 
 
-def download(version: str | None = None) -> dict[str, Path]:
-    """Fetch every asset of a release (e.g. at image build time)."""
-    return {asset: fetch(asset, version) for asset in ASSETS}
+def download(
+    version: str | None = None, sources: bool = False
+) -> dict[str, Path]:
+    """Fetch every asset of a release (e.g. at image build time), and with
+    `sources` also the pipeline inputs (large; not needed to use the data)."""
+    assets = ASSETS + SOURCES if sources else ASSETS
+    return {asset: fetch(asset, version) for asset in assets}
 
 
 def load_matcher(

@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # Create the GitHub release vX.Y.Z from the built matcher and dataset.
 #   scripts/release.sh TAG [--assets DIR] [--sources-file FILE]
-# --assets DIR        directory with matcher.json.gz and institutions.parquet
-#                     (default: the DVC outputs under artifacts/)
+# --assets DIR        directory with matcher.json.gz, institutions.parquet and
+#                     the six source files (ror_dist.parquet, ror.parquet,
+#                     wikidata_dist.parquet, wikidata.parquet,
+#                     wikipedia.parquet, ipeds.parquet); default: the DVC
+#                     outputs under artifacts/<stage>/<stage>.parquet
 # --sources-file FILE JSON recorded as `sources` in manifest.json (default: the
 #                     stage outputs locked in dvc.lock)
-# The crosswalk.csv asset (the five identifier columns of the dataset) is
+# The source files ship with the release so that a later release can reuse them
+# (scripts/restore_sources.sh) instead of fetching ROR, IPEDS, Wikidata and
+# Wikipedia again. The crosswalk.csv asset (the five identifier columns of the dataset) is
 # derived from institutions.parquet, with $PYTHON (default python3), which needs
 # pandas and pyarrow.
 # DRY_RUN=1 prints the gh command and the generated files, and makes no
@@ -52,6 +57,8 @@ trap 'rm -rf "$work"' EXIT
 stage="$work/assets"
 mkdir "$stage"
 
+sources=(ror_dist ror wikidata_dist wikidata wikipedia ipeds)
+source_files=("${sources[@]/%/.parquet}")
 if [[ -n $assets_dir ]]; then
   matcher="$assets_dir/matcher.json.gz"
   dataset="$assets_dir/institutions.parquet"
@@ -59,11 +66,17 @@ else
   matcher=artifacts/matcher/matcher.json.gz
   dataset=artifacts/dataset/institutions.parquet
 fi
-for f in "$matcher" "$dataset"; do
-  [[ -f $f ]] || { echo "Missing $f." >&2; exit 1; }
+source_path() { # stage -> where its parquet file is
+  if [[ -n $assets_dir ]]; then echo "$assets_dir/$1.parquet"; else echo "artifacts/$1/$1.parquet"; fi
+}
+for f in "$matcher" "$dataset" $(for s in "${sources[@]}"; do source_path "$s"; done); do
+  [[ -f $f ]] || { echo "Missing $f. A release ships the source files too; run the pipeline first (or restore them with task sources:restore)." >&2; exit 1; }
 done
 cp -L "$matcher" "$stage/matcher.json.gz"
 cp -L "$dataset" "$stage/institutions.parquet"
+for s in "${sources[@]}"; do
+  cp -L "$(source_path "$s")" "$stage/$s.parquet"
+done
 ${PYTHON:-python3} -c 'import sys; from pathlib import Path; from os_institutions.loader import to_crosswalk; to_crosswalk(Path(sys.argv[2]), Path(sys.argv[1]))' \
   "$stage/institutions.parquet" "$stage/crosswalk.csv"
 
@@ -81,9 +94,19 @@ else
     origin: "built by the DVC pipeline in this repository",
     stages: ([inputs | split(" ") | {key: .[0], value: {path: .[1], md5: .[2]}}] | from_entries)
   }' >"$work/sources.json"
+  # The params.yaml values the stages ran with; restore_sources.sh needs them
+  # to match, or DVC reruns those stages.
+  awk '
+    /^  [a-z_]+:$/ { stage = $1; sub(/:$/, "", stage) }
+    /^    params:/ { in_params = 1; next }
+    /^    [a-z]+:/ { in_params = 0 }
+    in_params && /^        [a-z_.]+:/ { key = $1; sub(/:$/, "", key); gsub(/\047/, "", $2); print key, $2 }
+  ' dvc.lock | jq -Rn '[inputs | split(" ") | {key: .[0], value: .[1]}] | from_entries' >"$work/params.json"
+  jq --slurpfile params "$work/params.json" '. + {params: $params[0]}' "$work/sources.json" >"$work/sources+params.json"
+  mv "$work/sources+params.json" "$work/sources.json"
 fi
 
-for name in matcher.json.gz institutions.parquet crosswalk.csv; do
+for name in matcher.json.gz institutions.parquet crosswalk.csv "${source_files[@]}"; do
   jq -n --arg name "$name" --arg sha "$(shasum -a 256 "$stage/$name" | cut -d' ' -f1)" \
     --argjson bytes "$(wc -c <"$stage/$name" | tr -d ' ')" \
     '{($name): {sha256: $sha, bytes: $bytes}}'
@@ -94,7 +117,7 @@ jq -n --arg version "$version" --arg git_sha "$sha" --arg normalizer "$normalize
   '{version: $version, git_sha: $git_sha, normalizer_version: $normalizer,
     sources: $sources[0], assets: $assets[0]}' >"$stage/manifest.json"
 
-(cd "$stage" && shasum -a 256 matcher.json.gz institutions.parquet crosswalk.csv manifest.json >SHA256SUMS)
+(cd "$stage" && shasum -a 256 matcher.json.gz institutions.parquet crosswalk.csv "${source_files[@]}" manifest.json >SHA256SUMS)
 
 {
   echo "os-institutions $version: the institutions dataset and the matcher built from it."
@@ -106,6 +129,8 @@ jq -n --arg version "$version" --arg git_sha "$sha" --arg normalizer "$normalize
   echo "|---|---|---|"
   jq -r '.assets | to_entries[] | "| `\(.key)` | \(.value.bytes) | `\(.value.sha256[0:16])` |"' "$stage/manifest.json"
   echo
+  echo "The six source files (\`ror_dist\`, \`ror\`, \`wikidata_dist\`, \`wikidata\`, \`wikipedia\`, \`ipeds\`) are the pipeline inputs; \`task sources:restore TAG=$tag\` reuses them in a later release."
+  echo
   echo "Lineage:"
   echo
   jq -r '(.sources.artifacts // {} | to_entries[] | "- `\(.key)` (\(.value.created_at[0:10]))"),
@@ -114,7 +139,8 @@ jq -n --arg version "$version" --arg git_sha "$sha" --arg normalizer "$normalize
   echo "Load it with \`os_institutions.load_matcher('$tag')\` and \`os_institutions.load_dataset('$tag')\`."
 } >"$work/notes.md"
 
-run gh release create "$tag" "$stage"/matcher.json.gz "$stage"/institutions.parquet "$stage"/crosswalk.csv "$stage"/manifest.json "$stage"/SHA256SUMS \
+run gh release create "$tag" "$stage"/matcher.json.gz "$stage"/institutions.parquet "$stage"/crosswalk.csv \
+  "${source_files[@]/#/$stage/}" "$stage"/manifest.json "$stage"/SHA256SUMS \
   --target "$sha" --title "os-institutions $tag" --notes-file "$work/notes.md"
 
 if [[ -n ${DRY_RUN:-} ]]; then

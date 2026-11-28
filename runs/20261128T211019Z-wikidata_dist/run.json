@@ -1,0 +1,36 @@
+{
+  "duration_seconds": 482.0,
+  "error": null,
+  "finished_at": "2026-11-28T21:18:21+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "6010186691a1740d35231a170126b3aaafc7afa7"
+  },
+  "inputs": {
+    "artifacts/ror/ror.parquet": "5c14f197b4ab7157e54219bf19e8ba487e0eeeb45229ef7184807a82598c6f72"
+  },
+  "outputs": {
+    "artifacts/wikidata_dist/wikidata_dist.parquet": "37f2ce9fd6476ba78cc97074bcc4b96d6124f2961931defe1dee158aa9d09d34"
+  },
+  "packages": {
+    "loguru": "0.7.3",
+    "numpy": "2.5.5",
+    "os-institutions": "1.1.1",
+    "pandas": "2.3.3",
+    "pandera": "0.36.0",
+    "pyarrow": "25.0.1",
+    "requests": "2.34.2"
+  },
+  "params": {
+    "snapshot": "2026-11-28",
+    "source": "qlever"
+  },
+  "python": "3.14.10",
+  "source": {
+    "api": "https://qlever.dev/api/wikidata",
+    "source": "qlever"
+  },
+  "stage": "wikidata_dist",
+  "started_at": "2026-11-28T21:10:19+00:00",
+  "status": "ok"
+}

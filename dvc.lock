@@ -82,8 +82,8 @@ stages:
     outs:
     - path: artifacts/ror_dist/ror_dist.parquet
       hash: md5
-      md5: 1045cafd816b1ff914e589e2ea533419
-      size: 21640282
+      md5: 506164cab569e867dfdb3aa5843a24d5
+      size: 21430913
     - path: metrics/ror_dist.json
       hash: md5
       md5: 836edbf5fa99ee9c9e4b21d5b3bdcdc4
@@ -93,8 +93,8 @@ stages:
     deps:
     - path: artifacts/ror_dist/ror_dist.parquet
       hash: md5
-      md5: 1045cafd816b1ff914e589e2ea533419
-      size: 21640282
+      md5: 506164cab569e867dfdb3aa5843a24d5
+      size: 21430913
     - path: os_institutions/data/ror_extra_institutions.csv
       hash: md5
       md5: 68a7b6dc93b289e0bb759e51853f6b12
@@ -106,8 +106,8 @@ stages:
     outs:
     - path: artifacts/ror/ror.parquet
       hash: md5
-      md5: e470ed23376b36b3a5f98b902c5e8398
-      size: 3997118
+      md5: 1b10b5f7eaf4ba8006ac2582163cb138
+      size: 3954799
     - path: metrics/ror.json
       hash: md5
       md5: 08a05dd636dbac08831ad5a133983c4c
@@ -117,21 +117,21 @@ stages:
     deps:
     - path: artifacts/ror/ror.parquet
       hash: md5
-      md5: e470ed23376b36b3a5f98b902c5e8398
-      size: 3997118
+      md5: 1b10b5f7eaf4ba8006ac2582163cb138
+      size: 3954799
     - path: os_institutions/sources/wikidata_dist.py
       hash: md5
       md5: 4826dc996b6af91ab02528985de0556f
       size: 10073
     params:
       params.yaml:
-        wikidata_dist.snapshot: '2026-11-22'
+        wikidata_dist.snapshot: '2026-11-28'
         wikidata_dist.source: qlever
     outs:
     - path: artifacts/wikidata_dist/wikidata_dist.parquet
       hash: md5
-      md5: 6c5dd83eb568c4a1cd292b3ca8a9bd0f
-      size: 3285908
+      md5: 87ef2540ab3ccee439c02c4c6e1e8dea
+      size: 3275765
     - path: metrics/wikidata_dist.json
       hash: md5
       md5: 39c3b0eab93ed121042a615ef995b188
@@ -141,8 +141,8 @@ stages:
     deps:
     - path: artifacts/wikidata_dist/wikidata_dist.parquet
       hash: md5
-      md5: 6c5dd83eb568c4a1cd292b3ca8a9bd0f
-      size: 3285908
+      md5: 87ef2540ab3ccee439c02c4c6e1e8dea
+      size: 3275765
     - path: os_institutions/sources/wikidata.py
       hash: md5
       md5: d07038f8a61a7282f484aa866dddd9c3
@@ -150,8 +150,8 @@ stages:
     outs:
     - path: artifacts/wikidata/wikidata.parquet
       hash: md5
-      md5: 13a956c67011c243d046dd080e203abc
-      size: 2756462
+      md5: fb2ae531a5e409a682baa7a99a2dc2e5
+      size: 2737289
     - path: metrics/wikidata.json
       hash: md5
       md5: 9967ed9358912007e4c5fd626e840b61
