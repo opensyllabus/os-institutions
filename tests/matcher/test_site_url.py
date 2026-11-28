@@ -94,7 +94,6 @@ def test_google_site_key_reads_the_raw_url():
     assert u.key is None
 
 
-
 def test_repair_adds_a_missing_scheme():
     assert SiteUrl('www.dal.ca/a').prefix_keys == ['dal.ca/a']
     # Not the junk key `shef.ac.uk/shef.ac.uk`, which a host read as a path
