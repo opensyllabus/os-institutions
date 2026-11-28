@@ -45,8 +45,9 @@ One tag per release, `vX.Y.Z`, matching the package version. Each release has:
 | `matcher.json.gz` | The matcher (see "Institution matcher") |
 | `institutions.parquet` | The institutions dataset |
 | `crosswalk.csv` | Just the identifier crosswalk of the dataset, as plain CSV: `ror_id`, `grid_id`, `wikidata_id`, `unitid`, `name`. Same columns as `latest.csv` of the retired [institution-identifiers](https://github.com/opensyllabus/institution-identifiers) repository |
-| `manifest.json` | `version`, `git_sha`, `normalizer_version`, `sources` (the lineage of the inputs: `origin` and the md5 of each stage output in `dvc.lock`), and `assets` (`sha256` and `bytes` of the matcher, the dataset, and the crosswalk) |
-| `SHA256SUMS` | `shasum -a 256` of the other four files |
+| `ror_dist.parquet`, `ror.parquet`, `wikidata_dist.parquet`, `wikidata.parquet`, `wikipedia.parquet`, `ipeds.parquet` | The source files: the outputs of the six source stages of the pipeline (`artifacts/<stage>/<stage>.parquet`). A later release reuses them instead of fetching ROR, IPEDS, Wikidata and Wikipedia again (see "Releasing"); users of the data do not need them, and `os_institutions.download()` skips them unless called with `sources=True` |
+| `manifest.json` | `version`, `git_sha`, `normalizer_version`, `sources` (the lineage of the inputs: `origin`, the md5 of each stage output in `dvc.lock`, and the `params.yaml` values the stages ran with under `params`), and `assets` (`sha256` and `bytes` of every other asset except `SHA256SUMS`) |
+| `SHA256SUMS` | `shasum -a 256` of all the other files |
 
 `crosswalk.csv` has a stable URL for scripts, without Python or parquet:
 `https://github.com/opensyllabus/os-institutions/releases/latest/download/crosswalk.csv`
@@ -118,13 +119,20 @@ repository's `.git` also has to be mounted into the container).
 
 Quick start to refresh the data:
 
-1. Bump the source pins in [`params.yaml`](./params.yaml): the ROR release
-   (`ror_dist.release`), the IPEDS year (`ipeds.year`), or a
-   `snapshot` label to re-query Wikidata or Wikipedia.
-2. `task docker:repro`. Only the stages downstream of what changed run. The
+1. Restore the sources of the latest release: `task sources:restore
+   TAG=vX.Y.Z` (needs `gh`; see "Releasing"). It downloads the six source
+   files into `artifacts/` and tells DVC they are current, so nothing is
+   fetched again.
+2. Change only what you need in [`params.yaml`](./params.yaml): the ROR
+   release (`ror_dist.release`), the IPEDS year (`ipeds.year`), or a
+   `snapshot` label to re-query Wikidata or Wikipedia. Leave the other pins
+   as they were in that release (its `manifest.json` records them under
+   `sources.params`); a stage whose pins differ reruns.
+3. `task docker:repro`. Only the stages downstream of what changed run. The
    live-fetch stages (`ror_dist`, `wikidata_dist`, `wikipedia`, `ipeds`) need
-   network access, and `wikidata_dist` and `wikipedia` take hours.
-3. `task docker:metrics` to see how the row counts moved, then commit
+   network access, and `wikidata_dist` and `wikipedia` take hours. Without
+   step 1, every live-fetch stage runs.
+4. `task docker:metrics` to see how the row counts moved, then commit
    `params.yaml`, `dvc.lock`, `metrics/` and the new `runs/` directories.
 
 A stage can also be run on its own, with `--input` overriding the default
@@ -191,12 +199,23 @@ point into the container's `/opt/os-institutions` and dangle on the host.
 Bump `version` in `pyproject.toml`, merge, and check out the merged commit
 (a clean checkout of `origin/main`). Then run `task release:publish TAG=vX.Y.Z`
 (needs `gh` and `jq`; `DRY_RUN=1` to preview). It checks that the tag matches
-`version` and does not exist yet, takes `matcher.json.gz` and
-`institutions.parquet` from `artifacts/`, writes `manifest.json` and
-`SHA256SUMS`, and creates the release. Pass `-- --assets DIR --sources-file FILE`
-to release files built elsewhere; the JSON file becomes `sources` in the
+`version` and does not exist yet, takes `matcher.json.gz`,
+`institutions.parquet` and the six source files from `artifacts/`, writes
+`manifest.json` and `SHA256SUMS`, and creates the release. It stops if a source
+file is missing. Pass `-- --assets DIR --sources-file FILE` to release files
+built elsewhere (`DIR` holds `matcher.json.gz`, `institutions.parquet` and the
+six source files by their asset names); the JSON file becomes `sources` in the
 manifest. Pushing the tag runs [`release.yml`](./.github/workflows/release.yml),
 which only checks it against `pyproject.toml` and reruns CI.
+
+The source files ship with the release so the next one can reuse them:
+`task sources:restore TAG=vX.Y.Z` (needs `gh` and the `docker:build:dvc`
+image) downloads them into `artifacts/`, checks them against the release's
+`SHA256SUMS`, and runs `dvc commit -f` on the six source stages so `dvc.lock`
+records them as current. The `params.yaml` pins must then match the ones the
+release was built with (`sources.params` in its `manifest.json`, printed by
+the task), or DVC reruns those stages. Each file stays under GitHub's 2 GiB
+asset limit.
 
 ### Mapping null institutions
 

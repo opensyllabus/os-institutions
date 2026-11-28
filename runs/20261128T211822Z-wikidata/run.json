@@ -1,0 +1,30 @@
+{
+  "duration_seconds": 0.9,
+  "error": null,
+  "finished_at": "2026-11-28T21:18:23+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "6010186691a1740d35231a170126b3aaafc7afa7"
+  },
+  "inputs": {
+    "artifacts/wikidata_dist/wikidata_dist.parquet": "37f2ce9fd6476ba78cc97074bcc4b96d6124f2961931defe1dee158aa9d09d34"
+  },
+  "outputs": {
+    "artifacts/wikidata/wikidata.parquet": "988478ca1d7b6be276329cb11671efb66c54ca75769b228c0356c52d261812a6"
+  },
+  "packages": {
+    "loguru": "0.7.3",
+    "numpy": "2.5.5",
+    "os-institutions": "1.1.1",
+    "pandas": "2.3.3",
+    "pandera": "0.36.0",
+    "pyarrow": "25.0.1",
+    "requests": "2.34.2"
+  },
+  "params": {},
+  "python": "3.14.10",
+  "source": {},
+  "stage": "wikidata",
+  "started_at": "2026-11-28T21:18:22+00:00",
+  "status": "ok"
+}

@@ -1,0 +1,35 @@
+{
+  "duration_seconds": 25.3,
+  "error": null,
+  "finished_at": "2026-11-28T21:10:13+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "6010186691a1740d35231a170126b3aaafc7afa7"
+  },
+  "inputs": {},
+  "outputs": {
+    "artifacts/ror_dist/ror_dist.parquet": "42456952e77271c92f20c5523115332f2fbc994c5cba2a285f5d02db5bc2a1fc"
+  },
+  "packages": {
+    "loguru": "0.7.3",
+    "numpy": "2.5.5",
+    "os-institutions": "1.1.1",
+    "pandas": "2.3.3",
+    "pandera": "0.36.0",
+    "pyarrow": "25.0.1",
+    "requests": "2.34.2"
+  },
+  "params": {
+    "api": "https://zenodo.org/api/records/?communities=ror-data&sort=mostrecent",
+    "release": "v2.16"
+  },
+  "python": "3.14.10",
+  "source": {
+    "file": "v2.16-2026-11-19-ror-data.zip",
+    "record": "24378467",
+    "release": "v2.16"
+  },
+  "stage": "ror_dist",
+  "started_at": "2026-11-28T21:09:48+00:00",
+  "status": "ok"
+}

@@ -138,7 +138,12 @@ tasks:
     cmds:
       - scripts/pr_release.sh clean {{.PR}}
 
+  sources:restore:
+    desc: "Restore the source files of the release TAG=vX.Y.Z into artifacts/ and tell DVC they are current, so repro skips the live fetches (needs gh, docker:build:dvc)"
+    cmds:
+      - scripts/restore_sources.sh {{.TAG}}
+
   release:publish:
-    desc: "Create the GitHub release TAG=vX.Y.Z from artifacts/ (or -- --assets DIR --sources-file FILE; DRY_RUN=1 to preview). Needs gh, jq."
+    desc: "Create the GitHub release TAG=vX.Y.Z and the six source files from artifacts/ (or -- --assets DIR --sources-file FILE; DRY_RUN=1 to preview). Needs gh, jq."
     cmds:
       - scripts/release.sh {{.TAG}} {{.CLI_ARGS}}

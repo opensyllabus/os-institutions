@@ -85,7 +85,7 @@ stages:
           cache: false
 
   dataset:
-    cmd: python -m os_institutions.dataset build
+    cmd: python -m os_institutions.dataset
     deps:
       - os_institutions/dataset.py
       - os_institutions/schema_model.py
