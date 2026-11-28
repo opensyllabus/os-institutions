@@ -15,6 +15,7 @@ can be used by both the build and the matcher.
 
 import re
 from dataclasses import dataclass
+from functools import cached_property
 from urllib.parse import urlparse
 
 from os_normalizer.uri import (
@@ -25,20 +26,6 @@ from os_normalizer.uri import (
 )
 
 from os_institutions.matcher.denylist import google_site_key, is_shared_host
-
-
-class cached_property:
-    """`functools.cached_property` without its lock, which costs ~10% of
-    the build (it is called once per URL and property)."""
-
-    def __init__(self, func):
-        self.func = func
-        self.name = func.__name__
-
-    def __get__(self, obj, owner=None):
-        value = obj.__dict__[self.name] = self.func(obj)
-        return value
-
 
 _EXTENSION = re.compile(r'\.(html?|php|aspx?|jsp|cfm|shtml)$')
 _INDEX = {'index', 'default'}

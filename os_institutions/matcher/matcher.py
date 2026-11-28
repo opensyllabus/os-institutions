@@ -113,27 +113,30 @@ class InstitutionMatcher:
         if unitid is not None and (match := self.lookup(str(unitid))):
             return match
 
-        sites = [
-            SiteUrl(url),
-            SiteUrl(source_url),
-        ]
+        site = SiteUrl(url)
+        source_site = SiteUrl(source_url)
         school_name = normalize_school_name(school_name)
 
         # Before the repair, which drops Google Sites URLs
-        for site in sites:
-            if match := self.lookup(site.google_site_key):
-                return match
-        for site in sites:
-            if match := self.lookup_path(site):
-                return match
-        for site in sites:
-            if match := self.lookup(site.domain):
-                return match
+        if match := self.lookup(site.google_site_key):
+            return match
+        if match := self.lookup(source_site.google_site_key):
+            return match
+
+        if match := self.lookup_path(site):
+            return match
+        if match := self.lookup_path(source_site):
+            return match
+        if match := self.lookup(site.domain):
+            return match
+        if match := self.lookup(source_site.domain):
+            return match
         if match := self.lookup(school_name):
             return match
-        for site in sites:
-            if match := self.lookup(site.base_domain):
-                return match
+        if match := self.lookup(site.base_domain):
+            return match
+        if match := self.lookup(source_site.base_domain):
+            return match
         if match := self.lookup(get_email_domain_url(email)):
             return match
         if match := self.lookup(get_email_base_domain_url(email)):

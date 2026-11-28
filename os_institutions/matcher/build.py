@@ -10,7 +10,7 @@ from os_normalizer.institution import normalize_school_name
 from tqdm import tqdm
 
 from os_institutions import loader, runs
-from os_institutions.matcher import format, url_keys
+from os_institutions.matcher import format
 from os_institutions.matcher.denylist import is_shared_host
 from os_institutions.matcher.site_url import SiteUrl
 from os_institutions.paths import artifact_path
@@ -59,13 +59,23 @@ def as_references(pairs):
 
 
 def institution_sites(df):
-    """`(idx, SiteUrl)` of every institution URL, see `url_keys`."""
+    """`(idx, SiteUrl)` of every institution URL."""
     return [
         (idx, SiteUrl(url))
         for idx, urls in zip(df.index, df["urls"])
         for url in as_list(urls)
         if isinstance(url, str) and url
     ]
+
+
+def unambiguous(claims):
+    """`{key: idx}` for the keys that one institution alone claims.
+
+    `claims` maps a key to the institution of each URL that registers it. A
+    key claimed by two institutions would send one institution's links to
+    the other, so it is left out: no match is better than a wrong one.
+    """
+    return {k: v[0] for k, v in claims.items() if len(set(v)) == 1}
 
 
 def keys_as_references(keys):
@@ -76,14 +86,39 @@ def keys_as_references(keys):
     )
 
 
+def build_domain_keys(sites):
+    """Map each domain to an institution: the one whose URL is the bare
+    domain, else the only institution with a URL on it.
+
+    `sites` is a list of `(idx, SiteUrl)` of valid URLs.
+    """
+    domains = {}  # domain -> [idx], one per URL
+    bare = {}  # domain -> [idx] for URLs that are the bare domain
+    for idx, site in sites:
+        domains.setdefault(site.domain, []).append(idx)
+        if site.is_bare:
+            bare.setdefault(site.domain, []).append(idx)
+    return unambiguous({d: bare.get(d) or v for d, v in domains.items()})
+
+
+def build_path_keys(sites):
+    """Map `domain/seg1/../segN`, the full path of a URL, to the institution
+    that alone registers it."""
+    paths = {}  # domain/seg1/../segN -> [idx]
+    for idx, site in sites:
+        if not site.is_bare:
+            paths.setdefault(site.key, []).append(idx)
+    return unambiguous(paths)
+
+
 def build_domain_references(sites):
     """`dal.ca`: the domain of every institution URL."""
-    return keys_as_references(url_keys.build_domain_keys(sites))
+    return keys_as_references(build_domain_keys(sites))
 
 
 def build_path_references(sites):
     """`purdue.edu/campuses/indianapolis`: the full path of every URL."""
-    return keys_as_references(url_keys.build_path_keys(sites))
+    return keys_as_references(build_path_keys(sites))
 
 
 def build_google_site_references(sites):
@@ -95,6 +130,22 @@ def build_google_site_references(sites):
 
 def build_url_references(df):
     """Build canonical URL references for institutions.
+
+    A key is a bare domain (`dal.ca`) or a domain plus the full normalized
+    path of an institution URL (`purdue.edu/campuses/indianapolis`), as
+    `SiteUrl` reads it. Only schools are kept (see data/blacklists/units.csv),
+    so a path means a different school or campus sharing the domain, never a
+    department of the domain's owner.
+
+    * every institution URL registers its full path, never a shorter prefix
+      of it;
+    * the bare domain belongs to the institution whose URL is that domain,
+      else to its only claimant;
+    * a domain or path that several institutions claim has no key: a link on
+      it is left unmatched rather than given to the wrong institution;
+    * at query time the longest registered path prefix wins, and a link that
+      matches no path falls through to the domain (`www.dal.ca/faculty/x` is
+      Dalhousie).
 
     A key found by more than one source goes to the first source listed.
     """

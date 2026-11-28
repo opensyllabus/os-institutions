@@ -2,9 +2,9 @@ import pandas as pd
 import pytest
 
 from os_institutions.matcher import build
+from os_institutions.matcher.build import build_domain_keys, build_path_keys
 from os_institutions.matcher.matcher import InstitutionMatcher
 from os_institutions.matcher.site_url import SiteUrl
-from os_institutions.matcher.url_keys import build_domain_keys, build_path_keys
 
 DAL = 'Dalhousie University'
 
