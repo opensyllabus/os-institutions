@@ -1,73 +1,73 @@
 schema: '2.0'
 stages:
   dataset:
-    cmd: python -m os_institutions.dataset build
+    cmd: python -m os_institutions.dataset
     deps:
     - path: artifacts/ipeds/ipeds.parquet
       hash: md5
-      md5: 18cc08db2102239e609b9ea76e6e7536
-      size: 474854
+      md5: 4cf06a44bb86675d256f8d98b71001b9
+      size: 437172
     - path: artifacts/ror/ror.parquet
       hash: md5
-      md5: e470ed23376b36b3a5f98b902c5e8398
-      size: 3997118
+      md5: 1b10b5f7eaf4ba8006ac2582163cb138
+      size: 3954799
     - path: artifacts/wikidata/wikidata.parquet
       hash: md5
-      md5: 13a956c67011c243d046dd080e203abc
-      size: 2756462
+      md5: fb2ae531a5e409a682baa7a99a2dc2e5
+      size: 2737289
     - path: artifacts/wikipedia/wikipedia.parquet
       hash: md5
-      md5: be759a8b8ac660bfdf251c9eeae303e5
-      size: 5437729
+      md5: 14f2a78b328e28ca03cb74622f423195
+      size: 5373466
     - path: os_institutions/data
       hash: md5
-      md5: 1b206f7a5d71c6f355509fc51c8697fb.dir
-      size: 135431
-      nfiles: 21
+      md5: ba25ce08adb88bc829c7ac2a06dbbe28.dir
+      size: 198467
+      nfiles: 24
     - path: os_institutions/dataset.py
       hash: md5
-      md5: 24ae975fa5fc07638e8b057188a3b5e0
-      size: 15492
+      md5: 4edfebea562fa8d223d22a3fecf65e54
+      size: 13779
     - path: os_institutions/schema_model.py
       hash: md5
-      md5: 127097343a48262a4d69c0eabe7bc79b
-      size: 10691
+      md5: 1ccf71d27b7cb9387a44be78057f2deb
+      size: 12092
     outs:
     - path: artifacts/dataset/institutions.parquet
       hash: md5
-      md5: 0b8c50cc14fb5c10d3e37c3115b54e3c
-      size: 10833585
+      md5: b90c8fdb51fd13538eae86660997b78c
+      size: 10580387
     - path: metrics/dataset.json
       hash: md5
-      md5: 1e545e2a37bf7fa27ba2dc5fc65ce503
+      md5: d9b952eafcc890be37babb1bf3b6f5a2
       size: 34
   matcher:
     cmd: python -m os_institutions.matcher.build
     deps:
     - path: artifacts/dataset/institutions.parquet
       hash: md5
-      md5: 0b8c50cc14fb5c10d3e37c3115b54e3c
-      size: 10833585
+      md5: b90c8fdb51fd13538eae86660997b78c
+      size: 10580387
     - path: os_institutions/matcher/build.py
       hash: md5
-      md5: 7b31c5118a340d7b91e558f160f7aec0
-      size: 4922
+      md5: e4fc8289b9fc76a83012f181a411886d
+      size: 8335
     - path: os_institutions/matcher/format.py
       hash: md5
       md5: 4cb6c1c1e0b3391ee0ed41cfca1b94dc
       size: 2490
     - path: uv.lock
       hash: md5
-      md5: 59988c783f163bb3e6e8d985a3ebae8b
-      size: 195288
+      md5: ecee06ddb2f4d11ded791b221e991e10
+      size: 760180
     outs:
     - path: artifacts/matcher/matcher.json.gz
       hash: md5
-      md5: 6b25e31bfa7b55fc23266d90678b5b54
-      size: 7471123
+      md5: 1df37a6353865d3c53bd71891d428c7b
+      size: 7352954
     - path: metrics/matcher.json
       hash: md5
-      md5: a8be400c3f7a9d9d938781a80a9d91b9
+      md5: e8db7c34fce5e4b7cd0bdc5360d80ffa
       size: 52
   ror_dist:
     cmd: python -m os_institutions.sources.ror_dist build
@@ -161,20 +161,20 @@ stages:
     deps:
     - path: artifacts/ror/ror.parquet
       hash: md5
-      md5: e470ed23376b36b3a5f98b902c5e8398
-      size: 3997118
+      md5: 1b10b5f7eaf4ba8006ac2582163cb138
+      size: 3954799
     - path: os_institutions/sources/wikipedia.py
       hash: md5
       md5: 9224b372ddd40d9ad13aaccc3765530f
       size: 7970
     params:
       params.yaml:
-        wikipedia.snapshot: '2026-11-22'
+        wikipedia.snapshot: '2026-11-28'
     outs:
     - path: artifacts/wikipedia/wikipedia.parquet
       hash: md5
-      md5: be759a8b8ac660bfdf251c9eeae303e5
-      size: 5437729
+      md5: 14f2a78b328e28ca03cb74622f423195
+      size: 5373466
     - path: metrics/wikipedia.json
       hash: md5
       md5: d05621c2ea2f131dfc10f37cf9001a5d
@@ -192,8 +192,8 @@ stages:
     outs:
     - path: artifacts/ipeds/ipeds.parquet
       hash: md5
-      md5: 18cc08db2102239e609b9ea76e6e7536
-      size: 474854
+      md5: 4cf06a44bb86675d256f8d98b71001b9
+      size: 437172
     - path: metrics/ipeds.json
       hash: md5
       md5: 9e4acc96ecd1ad6b95794886de94ebee

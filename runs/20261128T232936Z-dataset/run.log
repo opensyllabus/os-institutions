@@ -1,0 +1,46 @@
+2026-11-28 23:29:36.802 | INFO     | os_institutions.runs:start:240 - Starting dataset run in runs/20261128T232936Z-dataset
+2026-11-28 23:29:36.828 | INFO     | os_institutions.sources.ror:read:40 - Loading artifacts/ror/ror.parquet
+2026-11-28 23:29:37.191 | INFO     | __main__:merge_extra_unitids:149 - 31392
+2026-11-28 23:29:37.212 | INFO     | __main__:merge_extra_unitids:156 - 31392
+2026-11-28 23:29:37.212 | INFO     | __main__:merge_wikidata:161 - 31392
+2026-11-28 23:29:37.213 | INFO     | os_institutions.sources.wikidata:read:40 - Loading artifacts/wikidata/wikidata.parquet
+2026-11-28 23:29:37.287 | INFO     | __main__:merge_wikidata:172 - 31392
+2026-11-28 23:29:37.288 | INFO     | __main__:merge_wikipedia:177 - 31392
+2026-11-28 23:29:37.288 | INFO     | os_institutions.sources.wikipedia:read:65 - Loading artifacts/wikipedia/wikipedia.parquet
+2026-11-28 23:29:37.372 | INFO     | __main__:merge_wikipedia:187 - 31392
+2026-11-28 23:29:37.374 | INFO     | __main__:merge_ipeds:192 - 31392
+2026-11-28 23:29:37.379 | INFO     | os_institutions.sources.ipeds:read:41 - Loading artifacts/ipeds/ipeds.parquet
+2026-11-28 23:29:37.427 | INFO     | __main__:merge_ipeds:209 - 34336
+2026-11-28 23:29:39.448 | INFO     | os_institutions.runs:log_info:174 - <class 'pandas.core.frame.DataFrame'>
+RangeIndex: 32864 entries, 0 to 32863
+Data columns (total 24 columns):
+ #   Column         Non-Null Count  Dtype  
+---  ------         --------------  -----  
+ 0   ror_id         30571 non-null  string 
+ 1   grid_id        18959 non-null  string 
+ 2   wikidata_id    19337 non-null  string 
+ 3   unitid         5204 non-null   Int64  
+ 4   city           32864 non-null  string 
+ 5   name           32864 non-null  string 
+ 6   lat            32864 non-null  Float64
+ 7   lng            32864 non-null  Float64
+ 8   url            31885 non-null  string 
+ 9   country_code   32864 non-null  string 
+ 10  country        32864 non-null  string 
+ 11  state_code     24033 non-null  string 
+ 12  state          32721 non-null  string 
+ 13  enrollment     7392 non-null   Int64  
+ 14  two_year       3437 non-null   boolean
+ 15  four_year      3437 non-null   boolean
+ 16  graduate       3437 non-null   boolean
+ 17  research       3437 non-null   boolean
+ 18  wikipedia_url  15258 non-null  string 
+ 19  description    19002 non-null  string 
+ 20  image_url      11749 non-null  string 
+ 21  names          32864 non-null  object 
+ 22  urls           32864 non-null  object 
+ 23  _id            32864 non-null  Int64  
+dtypes: Float64(2), Int64(3), boolean(4), object(2), string(13)
+memory usage: 5.4+ MB
+
+2026-11-28 23:29:39.589 | INFO     | os_institutions.utils:write_parquet:16 - Wrote 32864 rows to artifacts/dataset/institutions.parquet

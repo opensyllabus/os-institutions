@@ -1,0 +1,36 @@
+{
+  "duration_seconds": 16.8,
+  "error": null,
+  "finished_at": "2026-11-28T23:23:04+00:00",
+  "git": {
+    "dirty": false,
+    "sha": "6cceaef629467dfd6f5395a888d3acb62baac5f5"
+  },
+  "inputs": {},
+  "outputs": {
+    "artifacts/ipeds/ipeds.parquet": "2b8df49da59e836bb3d6b2357da97232553e8613fcf985ed2297c2dc1c908983"
+  },
+  "packages": {
+    "loguru": "0.7.3",
+    "numpy": "2.5.5",
+    "os-institutions": "1.1.1",
+    "pandas": "2.3.3",
+    "pandera": "0.36.0",
+    "pyarrow": "25.0.1",
+    "requests": "2.34.2"
+  },
+  "params": {
+    "year": 2024
+  },
+  "python": "3.14.10",
+  "source": {
+    "files": [
+      "HD2024.zip",
+      "EFFY2024.zip"
+    ],
+    "year": 2024
+  },
+  "stage": "ipeds",
+  "started_at": "2026-11-28T23:22:48+00:00",
+  "status": "ok"
+}
