@@ -21,7 +21,6 @@ from os_normalizer.uri import (
     EXCLUDED_PATH_PREFIX,
     get_base_domain_url,
     get_domain_url,
-    repair_google_sites_url,
     repair_url,
 )
 
@@ -50,24 +49,15 @@ _LANDING = {'home', 'main'}
 
 @dataclass(frozen=True)
 class SiteUrl:
-    """A raw URL, as stored on an institution or as queried.
-
-    `at_query` repairs the URL like the matcher does (`repair_url`); the
-    build only repairs Google Sites `/a/<domain>` URLs.
-    """
+    """A raw URL, as stored on an institution or as queried."""
 
     raw: str | None
-    at_query: bool = False
 
     @cached_property
     def url(self) -> str | None:
-        """The repaired URL, or None if it is not one worth keying."""
-        if self.at_query:
-            return repair_url(self.raw)
-        # `sites.google.com/a/<domain>/x` is a site of `<domain>`
-        if self.raw and 'sites.google.com/a/' in self.raw.lower():
-            return repair_google_sites_url(self.raw.lower())
-        return self.raw
+        """The URL as the matcher reads it: Wayback prefix removed, scheme
+        added, `sites.google.com/a/<domain>` read as `<domain>`, CUNY fixed."""
+        return repair_url(self.raw)
 
     @cached_property
     def domain(self) -> str | None:

@@ -88,15 +88,12 @@ def test_google_sites_domain_repair():
 
 
 def test_google_site_key_reads_the_raw_url():
-    u = SiteUrl('https://sites.google.com/view/s/home', at_query=True)
+    u = SiteUrl('https://sites.google.com/view/s/home')
     assert u.google_site_key == 'sites.google.com/view/s'
-    # The query-time repair drops a Google Site
+    # The repair drops a Google Site, so it has no domain or path key
     assert u.url is None
     assert not u.is_valid
-    # The build keeps it, as a path key on a shared host's single site
-    built = SiteUrl('https://sites.google.com/view/s/home')
-    assert built.key == 'sites.google.com/view/s'
-    assert not built.is_shared_host
+    assert u.key is None
 
 
 def test_shared_host():
@@ -104,5 +101,11 @@ def test_shared_host():
     assert SiteUrl('https://www.facebook.com').is_shared_host
 
 
-def test_at_query_repairs_the_scheme():
-    assert SiteUrl('www.dal.ca/a', at_query=True).prefix_keys == ['dal.ca/a']
+def test_repair_adds_a_missing_scheme():
+    assert SiteUrl('www.dal.ca/a').prefix_keys == ['dal.ca/a']
+    # Not the junk key `shef.ac.uk/shef.ac.uk`, which a host read as a path
+    # gave a URL stored without a scheme
+    site = SiteUrl('shef.ac.uk')
+    assert site.domain == 'shef.ac.uk'
+    assert site.is_bare
+    assert site.key == 'shef.ac.uk'

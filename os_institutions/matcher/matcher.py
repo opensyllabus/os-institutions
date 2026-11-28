@@ -114,8 +114,8 @@ class InstitutionMatcher:
             return match
 
         sites = [
-            SiteUrl(url, at_query=True),
-            SiteUrl(source_url, at_query=True),
+            SiteUrl(url),
+            SiteUrl(source_url),
         ]
         school_name = normalize_school_name(school_name)
 
