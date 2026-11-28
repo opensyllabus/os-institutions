@@ -85,13 +85,6 @@ class InstitutionMatcher:
                 return self.institutions[idx]
         return None
 
-    def lookup_path(self, site: SiteUrl):
-        """Longest registered path prefix of `site` (`d/a/b`, then `d/a`)."""
-        for key in site.prefix_keys:
-            if match := self.lookup(key):
-                return match
-        return None
-
     def match(
         self,
         url: str | None,
@@ -123,10 +116,14 @@ class InstitutionMatcher:
         if match := self.lookup(source_site.google_site_key):
             return match
 
-        if match := self.lookup_path(site):
-            return match
-        if match := self.lookup_path(source_site):
-            return match
+        # Try registered path prefix of `site` (`d/a/b`, then `d/a`)
+        for key in site.prefix_keys:
+            if match := self.lookup(key):
+                return match
+        for key in source_site.prefix_keys:
+            if match := self.lookup(key):
+                return match
+
         if match := self.lookup(site.domain):
             return match
         if match := self.lookup(source_site.domain):
