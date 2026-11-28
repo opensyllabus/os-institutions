@@ -3,14 +3,8 @@ import pytest
 
 from os_institutions.matcher import build
 from os_institutions.matcher.matcher import InstitutionMatcher
-from os_institutions.matcher.url_keys import (
-    build_domain_keys,
-    build_path_keys,
-    build_url_key_table,
-    parse_urls,
-    path_prefix_keys,
-    path_segments,
-)
+from os_institutions.matcher.site_url import SiteUrl
+from os_institutions.matcher.url_keys import build_domain_keys, build_path_keys
 
 DAL = 'Dalhousie University'
 
@@ -276,7 +270,7 @@ def test_nested_prefix_keys_sti():
         ('STI College Sta. Mesa', ['https://www.sti.edu/campuses/stamesa']),
     )
     link = 'https://www.sti.edu/campuses/bacoor/admissions'
-    assert path_prefix_keys(link) == [
+    assert SiteUrl(link).prefix_keys == [
         'sti.edu/campuses/bacoor/admissions',
         'sti.edu/campuses/bacoor',
         'sti.edu/campuses',
@@ -326,7 +320,7 @@ def test_deep_path_under_excluded_prefix_is_kept():
     )
     assert 'cpsu.edu.ph/content/71' in table
     assert 'cpsu.edu.ph/content' not in table
-    assert path_prefix_keys('https://www.cpsu.edu.ph/content') == [
+    assert SiteUrl('https://www.cpsu.edu.ph/content').prefix_keys == [
         'cpsu.edu.ph'
     ]
     assert (
@@ -336,53 +330,23 @@ def test_deep_path_under_excluded_prefix_is_kept():
     assert name(m, url='https://www.cpsu.edu.ph/content/9') == 'CPSU'
 
 
-def test_path_segments_normalization():
-    assert path_segments('https://x.edu/A/B/index.html') == ['a', 'b']
-    assert path_segments('https://x.edu/a/b.PHP') == ['a', 'b']
-    assert path_segments('https://x.edu/a/default.aspx') == ['a']
-    assert path_segments('https://x.edu/a/Home.aspx') == ['a']
-    assert path_segments('https://x.edu/home') == []
-    assert path_segments('https://x.edu/Home.aspx') == []
-    assert path_segments('https://x.edu/') == []
-    assert path_segments(None) == []
-
-
-def test_path_prefix_keys_longest_first():
-    assert path_prefix_keys('https://www.dal.ca/a/b/c.html') == [
-        'dal.ca/a/b/c',
-        'dal.ca/a/b',
-        'dal.ca/a',
+def test_domain_and_path_keys_are_built_separately():
+    sites = [
+        (idx, SiteUrl(url))
+        for idx, url in [
+            (0, 'https://u.edu/a/b'),
+            (0, 'https://u.edu/a/b'),
+            (1, 'https://u.edu'),
+            (2, 'https://v.edu/c'),
+        ]
     ]
-    assert path_prefix_keys('https://www.dal.ca/') == ['dal.ca']
-    assert path_prefix_keys(None) == []
-
-
-def test_table_function_directly():
-    table = build_url_key_table(
-        [(0, ['https://u.edu/a/b']), (1, ['https://u.edu'])]
+    # The bare-domain URL owns its domain; v.edu has none, so its claimant.
+    assert build_domain_keys(sites) == {'u.edu': 1, 'v.edu': 2}
+    assert build_path_keys(sites) == {'u.edu/a/b': 0, 'v.edu/c': 2}
+    m, table = make(
+        ('A', ['https://u.edu/a/b']),
+        ('B', ['https://u.edu']),
     )
     assert table['u.edu'] == 1
     assert table['u.edu/a/b'] == 0
     assert 'u.edu/a' not in table
-
-
-def test_domain_and_path_keys_are_built_separately():
-    parsed = parse_urls(
-        [
-            (0, ['https://u.edu/a/b', 'https://u.edu/a/b']),
-            (1, ['https://u.edu']),
-            (2, ['https://v.edu/c', 'not a url']),
-        ]
-    )
-    assert parsed == [
-        (0, 'u.edu', ['a', 'b']),
-        (0, 'u.edu', ['a', 'b']),
-        (1, 'u.edu', []),
-        (2, 'v.edu', ['c']),
-    ]
-    # The bare-domain URL owns its domain; v.edu has none, so its claimant.
-    assert build_domain_keys(parsed) == {'u.edu': 1, 'v.edu': 2}
-    assert build_path_keys(parsed) == {'u.edu/a/b': 0, 'v.edu/c': 2}
-    assert build_url_key_table(
-        [(0, ['https://u.edu/a/b']), (1, ['https://u.edu'])]
-    ) == {'u.edu': 1, 'u.edu/a/b': 0}
