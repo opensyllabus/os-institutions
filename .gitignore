@@ -232,3 +232,9 @@ artifacts/
 *-ror-data.zip
 # Per-run logs ARE committed, even though *.log is ignored above.
 !runs/**/run.log
+
+# MacOS
+*.DS_Store
+
+# Claude
+.claude
