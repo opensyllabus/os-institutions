@@ -69,7 +69,9 @@ fi
 source_path() { # stage -> where its parquet file is
   if [[ -n $assets_dir ]]; then echo "$assets_dir/$1.parquet"; else echo "artifacts/$1/$1.parquet"; fi
 }
-for f in "$matcher" "$dataset" $(for s in "${sources[@]}"; do source_path "$s"; done); do
+files=("$matcher" "$dataset")
+for s in "${sources[@]}"; do files+=("$(source_path "$s")"); done
+for f in "${files[@]}"; do
   [[ -f $f ]] || { echo "Missing $f. A release ships the source files too; run the pipeline first (or restore them with task sources:restore)." >&2; exit 1; }
 done
 cp -L "$matcher" "$stage/matcher.json.gz"
