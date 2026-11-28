@@ -76,26 +76,48 @@ def _mode(idxs):
     return Counter(idxs).most_common(1)[0][0]
 
 
+def parse_urls(institutions):
+    """`(idx, domain, segments)` for every URL with a valid domain.
+
+    `institutions` is an iterable of `(idx, urls)`. Parsing is most of the
+    cost of building keys, so do it once and give the result to both
+    `build_domain_keys` and `build_path_keys`.
+    """
+    return [
+        (idx, *split)
+        for idx, urls in institutions
+        for url in urls
+        if (split := _split(url))
+    ]
+
+
+def build_domain_keys(parsed):
+    """Map each domain to an institution: the one whose URL is the bare
+    domain, else the most common claimant of the domain."""
+    domains = {}  # domain -> [idx], one per URL
+    bare = {}  # domain -> [idx] for URLs that are the bare domain
+    for idx, domain, segments in parsed:
+        domains.setdefault(domain, []).append(idx)
+        if not segments:
+            bare.setdefault(domain, []).append(idx)
+    return {d: _mode(bare.get(d) or idxs) for d, idxs in domains.items()}
+
+
+def build_path_keys(parsed):
+    """Map `domain/seg1/../segN`, the full path of a URL, to an institution:
+    the most common claimant of the path."""
+    paths = {}  # domain/seg1/../segN -> [idx]
+    for idx, domain, segments in parsed:
+        if segments:
+            key = f'{domain}/' + '/'.join(segments)
+            paths.setdefault(key, []).append(idx)
+    return {k: _mode(idxs) for k, idxs in paths.items()}
+
+
 def build_url_key_table(institutions):
     """Map URL keys to institution indices.
 
     `institutions` is an iterable of `(idx, urls)`. Returns `{key: idx}`.
     """
-    domains = {}  # domain -> [idx], one per URL
-    bare = {}  # domain -> [idx] for URLs that are the bare domain
-    paths = {}  # domain/seg1/../segN -> [idx]
-    for idx, urls in institutions:
-        for url in urls:
-            if not (split := _split(url)):
-                continue
-            domain, segments = split
-            domains.setdefault(domain, []).append(idx)
-            if segments:
-                key = f'{domain}/' + '/'.join(segments)
-                paths.setdefault(key, []).append(idx)
-            else:
-                bare.setdefault(domain, []).append(idx)
-
-    table = {d: _mode(bare.get(d) or idxs) for d, idxs in domains.items()}
-    table.update({k: _mode(idxs) for k, idxs in paths.items()})
-    return table
+    parsed = parse_urls(institutions)
+    return build_domain_keys(parsed) | build_path_keys(parsed)

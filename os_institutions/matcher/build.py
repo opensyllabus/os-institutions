@@ -66,8 +66,8 @@ def as_references(pairs):
     return refs
 
 
-def build_domain_path_references(df):
-    """Domain and path keys of every institution URL, see `url_keys`."""
+def parse_institution_urls(df):
+    """`(idx, domain, segments)` of every institution URL, see `url_keys`."""
     rows = (
         (
             idx,
@@ -79,11 +79,25 @@ def build_domain_path_references(df):
         )
         for idx, urls in zip(df.index, df["urls"])
     )
-    table = url_keys.build_url_key_table(rows)
+    return url_keys.parse_urls(rows)
+
+
+def keys_as_references(keys):
+    """A `{key: idx}` mapping as references, without shared-host keys."""
     # Keys on shared hosts (facebook.com, ...) would match every page there
     return as_references(
-        (idx, key) for key, idx in table.items() if not is_shared_host(key)
+        (idx, key) for key, idx in keys.items() if not is_shared_host(key)
     )
+
+
+def build_domain_references(parsed):
+    """`dal.ca`: the domain of every institution URL."""
+    return keys_as_references(url_keys.build_domain_keys(parsed))
+
+
+def build_path_references(parsed):
+    """`purdue.edu/campuses/indianapolis`: the full path of every URL."""
+    return keys_as_references(url_keys.build_path_keys(parsed))
 
 
 def build_google_site_references(df):
@@ -101,9 +115,12 @@ def build_url_references(df):
 
     A key found by more than one source goes to the first source listed.
     """
+    # Parsing URLs is most of the cost, so both key sets share one pass.
+    parsed = parse_institution_urls(df)
     refs = pd.concat(
         [
-            build_domain_path_references(df),
+            build_domain_references(parsed),
+            build_path_references(parsed),
             build_google_site_references(df),
         ]
     )

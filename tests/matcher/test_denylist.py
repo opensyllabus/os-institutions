@@ -2,10 +2,12 @@ import pandas as pd
 import pytest
 
 from os_institutions.matcher.build import (
-    build_domain_path_references,
+    build_domain_references,
     build_google_site_references,
+    build_path_references,
     build_table,
     build_url_references,
+    parse_institution_urls,
 )
 from os_institutions.matcher.denylist import google_site_key, is_shared_host
 from os_institutions.matcher.matcher import InstitutionMatcher
@@ -99,11 +101,14 @@ def test_url_reference_sources_and_precedence():
         }
     )
 
-    # Each source can be read on its own. Pages of a Google Site are shared
-    # host keys, so only the landing page's key survives in domain/path.
-    domain_path = build_domain_path_references(df)
-    assert list(domain_path['ref']) == ['sites.google.com/view/s']
-    assert list(domain_path['idx']) == [0]
+    # Each source can be read on its own. `sites.google.com` is a shared
+    # host, and so are the pages of a Google Site: only the landing page's
+    # path key survives.
+    parsed = parse_institution_urls(df)
+    assert build_domain_references(parsed).empty
+    paths = build_path_references(parsed)
+    assert list(paths['ref']) == ['sites.google.com/view/s']
+    assert list(paths['idx']) == [0]
     assert list(build_google_site_references(df)['ref']) == [
         'sites.google.com/view/s',
         'sites.google.com/view/s',

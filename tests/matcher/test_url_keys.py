@@ -4,7 +4,10 @@ import pytest
 from os_institutions.matcher import build
 from os_institutions.matcher.matcher import InstitutionMatcher
 from os_institutions.matcher.url_keys import (
+    build_domain_keys,
+    build_path_keys,
     build_url_key_table,
+    parse_urls,
     path_prefix_keys,
     path_segments,
 )
@@ -345,3 +348,25 @@ def test_table_function_directly():
     assert table['u.edu'] == 1
     assert table['u.edu/a/b'] == 0
     assert 'u.edu/a' not in table
+
+
+def test_domain_and_path_keys_are_built_separately():
+    parsed = parse_urls(
+        [
+            (0, ['https://u.edu/a/b', 'https://u.edu/a/b']),
+            (1, ['https://u.edu']),
+            (2, ['https://v.edu/c', 'not a url']),
+        ]
+    )
+    assert parsed == [
+        (0, 'u.edu', ['a', 'b']),
+        (0, 'u.edu', ['a', 'b']),
+        (1, 'u.edu', []),
+        (2, 'v.edu', ['c']),
+    ]
+    # The bare-domain URL owns its domain; v.edu has none, so its claimant.
+    assert build_domain_keys(parsed) == {'u.edu': 1, 'v.edu': 2}
+    assert build_path_keys(parsed) == {'u.edu/a/b': 0, 'v.edu/c': 2}
+    assert build_url_key_table(
+        [(0, ['https://u.edu/a/b']), (1, ['https://u.edu'])]
+    ) == {'u.edu': 1, 'u.edu/a/b': 0}
