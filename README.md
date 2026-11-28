@@ -298,7 +298,8 @@ under no registered path falls through to the domain, so `www.dal.ca/faculty/x`
 is Dalhousie. This relies on the [blacklists](#blacklists) dropping
 departments, centres and labs (`units.csv`): a path on a domain then means a
 different school or campus, never a unit of the domain's owner. See
-[`matcher/url_keys.py`](./os_institutions/matcher/url_keys.py).
+[`matcher/site_url.py`](./os_institutions/matcher/site_url.py) and
+[`matcher/build.py`](./os_institutions/matcher/build.py).
 
 ### Build and validate flow
 
