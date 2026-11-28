@@ -22,7 +22,7 @@ trap 'rm -rf "$work"' EXIT
 
 gh release download "$tag" --pattern SHA256SUMS --pattern manifest.json --dir "$work"
 for s in "${sources[@]}"; do
-  grep -q "  $s.parquet\$" "$work/SHA256SUMS" || { echo "Release $tag has no $s.parquet; it predates shipped sources." >&2; exit 1; }
+  grep -q "  $s.parquet$" "$work/SHA256SUMS" || { echo "Release $tag has no $s.parquet; it predates shipped sources." >&2; exit 1; }
   gh release download "$tag" --pattern "$s.parquet" --dir "$work"
 done
 (cd "$work" && grep -E "  ($(IFS='|'; echo "${sources[*]}"))\.parquet\$" SHA256SUMS | shasum -a 256 -c -)
