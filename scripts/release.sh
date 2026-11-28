@@ -103,7 +103,7 @@ else
     /^    params:/ { in_params = 1; next }
     /^    [a-z]+:/ { in_params = 0 }
     in_params && /^        [a-z_.]+:/ { key = $1; sub(/:$/, "", key); gsub(/\047/, "", $2); print key, $2 }
-  ' dvc.lock | jq -Rn '[inputs | split(" ") | {key: .[0], value: .[1]}] | from_entries' >"$work/params.json"
+  ' dvc.lock | jq -Rn '[inputs | split(" ") | {key: .[0], value: (.[1] | try tonumber catch .)}] | from_entries' >"$work/params.json"
   jq --slurpfile params "$work/params.json" '. + {params: $params[0]}' "$work/sources.json" >"$work/sources+params.json"
   mv "$work/sources+params.json" "$work/sources.json"
 fi
