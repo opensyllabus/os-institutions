@@ -109,13 +109,15 @@ def test_bare_domain_owner_is_institution_with_bare_url():
     assert lookup['x.edu'] == 2
 
 
-def test_bare_domain_falls_back_to_mode():
-    _, lookup = make(
+def test_domain_claimed_by_several_without_an_owner_has_no_key():
+    m, lookup = make(
         ('A', ['https://www.x.edu/a/b']),
         ('B', ['https://www.x.edu/c/d']),
         ('B2', ['https://www.x.edu/c/e']),
     )
-    assert lookup['x.edu'] in (0, 1, 2)
+    assert 'x.edu' not in lookup
+    assert name(m, url='https://www.x.edu/other') is None
+    assert name(m, url='https://www.x.edu/a/b/c') == 'A'
 
 
 def test_multi_campus_single_segment_keys_kept():
@@ -190,13 +192,24 @@ def test_deep_url_does_not_register_first_segment():
     )
 
 
-def test_single_segment_shared_by_two_goes_to_mode():
-    _, lookup = make(
+def test_path_claimed_by_two_institutions_has_no_key():
+    # Two institutions list `x.edu/school`: either would get the other's
+    # links, so neither does; the link falls to the domain owner.
+    m, lookup = make(
         ('One', ['https://x.edu/school']),
         ('Two', ['https://x.edu/school', 'https://x.edu/school/']),
         ('Owner', ['https://x.edu']),
     )
-    assert lookup['x.edu/school'] == 1
+    assert 'x.edu/school' not in lookup
+    assert name(m, url='https://x.edu/school/a') == 'Owner'
+
+
+def test_one_institution_listing_a_url_twice_still_owns_it():
+    m, lookup = make(
+        ('One', ['https://x.edu/school', 'https://x.edu/school/']),
+        ('Owner', ['https://x.edu']),
+    )
+    assert name(m, url='https://x.edu/school/a') == 'One'
 
 
 def test_macdonald_campus_under_mcgill():
@@ -310,10 +323,12 @@ def test_deep_path_under_excluded_prefix_is_kept():
     m, table = make(
         ('CPSU', ['https://www.cpsu.edu.ph/']),
         ('CPSU Hinoba-an', ['https://www.cpsu.edu.ph/content/71']),
-        ('CPSU Other', ['https://www.cpsu.edu.ph/content']),
     )
     assert 'cpsu.edu.ph/content/71' in table
     assert 'cpsu.edu.ph/content' not in table
+    assert path_prefix_keys('https://www.cpsu.edu.ph/content') == [
+        'cpsu.edu.ph'
+    ]
     assert (
         name(m, url='https://www.cpsu.edu.ph/content/71/news')
         == 'CPSU Hinoba-an'
@@ -326,7 +341,8 @@ def test_path_segments_normalization():
     assert path_segments('https://x.edu/a/b.PHP') == ['a', 'b']
     assert path_segments('https://x.edu/a/default.aspx') == ['a']
     assert path_segments('https://x.edu/a/Home.aspx') == ['a']
-    assert path_segments('https://x.edu/home') == ['home']
+    assert path_segments('https://x.edu/home') == []
+    assert path_segments('https://x.edu/Home.aspx') == []
     assert path_segments('https://x.edu/') == []
     assert path_segments(None) == []
 

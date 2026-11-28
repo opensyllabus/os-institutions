@@ -8,7 +8,9 @@ campus sharing the domain, never a department of the domain's owner.
 * every institution URL registers its full path (extension and index page
   stripped), never a shorter prefix of it;
 * the bare domain belongs to the institution whose URL is that domain, else
-  to the most common claimant;
+  to its only claimant;
+* a domain or path that several institutions claim has no key: a link on it
+  is left unmatched rather than given to the wrong institution;
 * at query time the longest registered path prefix wins, and a link that
   matches no path falls through to the domain (`www.dal.ca/faculty/x` is
   Dalhousie).
@@ -18,14 +20,14 @@ can be used by both the build and the matcher.
 """
 
 import re
-from collections import Counter
 from urllib.parse import urlparse
 
 from os_normalizer.uri import EXCLUDED_PATH_PREFIX, get_domain_url, repair_url
 
 _EXTENSION = re.compile(r'\.(html?|php|aspx?|jsp|cfm|shtml)$')
 _INDEX = {'index', 'default'}
-# A landing page under a path (`/florida/home`) is the path (`/florida`).
+# A landing page is its folder: `/florida/home` is `/florida`, and a lone
+# `/home` is the bare domain.
 _LANDING = {'home', 'main'}
 
 
@@ -36,7 +38,7 @@ def path_segments(url):
     path = urlparse(url.lower()).path
     segments = (_EXTENSION.sub('', s) for s in path.split('/') if s)
     segments = [s for s in segments if s and s not in _INDEX]
-    if len(segments) > 1 and segments[-1] in _LANDING:
+    if segments and segments[-1] in _LANDING:
         segments.pop()
     return segments
 
@@ -71,9 +73,14 @@ def path_prefix_keys(url):
     ]
 
 
-def _mode(idxs):
-    """Most common index; ties go to the first one seen (as Counter does)."""
-    return Counter(idxs).most_common(1)[0][0]
+def _unambiguous(claims):
+    """`{key: idx}` for the keys that one institution alone claims.
+
+    `claims` maps a key to the institution of each URL that registers it. A
+    key claimed by two institutions would send one institution's links to
+    the other, so it is left out: no match is better than a wrong one.
+    """
+    return {k: v[0] for k, v in claims.items() if len(set(v)) == 1}
 
 
 def parse_urls(institutions):
@@ -93,25 +100,25 @@ def parse_urls(institutions):
 
 def build_domain_keys(parsed):
     """Map each domain to an institution: the one whose URL is the bare
-    domain, else the most common claimant of the domain."""
+    domain, else the only institution with a URL on it."""
     domains = {}  # domain -> [idx], one per URL
     bare = {}  # domain -> [idx] for URLs that are the bare domain
     for idx, domain, segments in parsed:
         domains.setdefault(domain, []).append(idx)
         if not segments:
             bare.setdefault(domain, []).append(idx)
-    return {d: _mode(bare.get(d) or idxs) for d, idxs in domains.items()}
+    return _unambiguous({d: bare.get(d) or v for d, v in domains.items()})
 
 
 def build_path_keys(parsed):
-    """Map `domain/seg1/../segN`, the full path of a URL, to an institution:
-    the most common claimant of the path."""
+    """Map `domain/seg1/../segN`, the full path of a URL, to the institution
+    that alone registers it."""
     paths = {}  # domain/seg1/../segN -> [idx]
     for idx, domain, segments in parsed:
         if segments:
             key = f'{domain}/' + '/'.join(segments)
             paths.setdefault(key, []).append(idx)
-    return {k: _mode(idxs) for k, idxs in paths.items()}
+    return _unambiguous(paths)
 
 
 def build_url_key_table(institutions):
