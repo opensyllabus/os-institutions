@@ -1,7 +1,7 @@
 {
   "duration_seconds": 3.0,
   "error": null,
-  "finished_at": "2026-11-29T00:35:57+00:00",
+  "finished_at": "2026-11-29T00:52:24+00:00",
   "git": {
     "dirty": null,
     "sha": null
@@ -18,7 +18,7 @@
   "packages": {
     "loguru": "0.7.3",
     "numpy": "2.5.5",
-    "os-institutions": "1.1.1",
+    "os-institutions": "1.1.2",
     "pandas": "2.3.3",
     "pandera": "0.36.0",
     "pyarrow": "25.0.1",
@@ -28,6 +28,6 @@
   "python": "3.14.10",
   "source": {},
   "stage": "dataset",
-  "started_at": "2026-11-29T00:35:54+00:00",
+  "started_at": "2026-11-29T00:52:21+00:00",
   "status": "ok"
 }

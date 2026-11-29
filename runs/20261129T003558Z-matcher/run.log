@@ -1,3 +1,0 @@
-2026-11-29 00:35:58.155 | INFO     | os_institutions.runs:start:240 - Starting matcher run in runs/20261129T003558Z-matcher
-2026-11-29 00:35:58.645 | INFO     | __main__:main:253 - Building institution lookup table
-2026-11-29 00:36:18.766 | INFO     | __main__:main:263 - Wrote matcher to artifacts/matcher/matcher.json.gz
