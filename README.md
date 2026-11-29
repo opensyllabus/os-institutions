@@ -11,12 +11,17 @@ pip install "os-institutions @ git+https://github.com/opensyllabus/os-institutio
 # uv: dependencies = ["os-institutions @ git+https://github.com/opensyllabus/os-institutions.git@v1.0.0"]
 ```
 
+The matcher needs neither pandas nor numpy, so it installs next to any numpy
+version. `load_dataset()` needs the `dataset` extra
+(`os-institutions[dataset] @ git+...`), which brings pandas, pandera, pyarrow
+and `numpy>=2`.
+
 ```python
 import os_institutions
 
 matcher = os_institutions.load_matcher()   # the release matching the installed version
 institution = matcher(url='https://www.harvard.edu', school_name='Harvard University')
-dataset = os_institutions.load_dataset()   # pandas DataFrame, checked against the schema
+dataset = os_institutions.load_dataset()   # needs the `dataset` extra; pandas DataFrame, checked against the schema
 os_institutions.load_matcher('latest')     # newest release; or pin: load_matcher('v1.0.0')
 os_institutions.load_matcher(path='matcher.json.gz')  # a local file, no network
 os_institutions.download()                 # fetch all assets, e.g. when building an image

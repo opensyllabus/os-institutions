@@ -5,10 +5,15 @@ description = "Educational and research institutions dataset and matcher, based 
 readme = "README.md"
 authors = [{ name = "Open Syllabus", email = "contact@opensyllabus.org" }]
 requires-python = ">=3.10"
-# What the library needs to load the matcher and the dataset. Everything the
-# pipeline needs lives in the `pipeline` group.
+# What the library needs to load and use the matcher: no pandas or numpy.
 dependencies = [
     "os-normalizer @ git+https://github.com/opensyllabus/os-normalizer.git@v0.1.2",
+]
+
+[project.optional-dependencies]
+# `load_dataset()` and the dataset schema. Everything the pipeline needs lives
+# in the `pipeline` group.
+dataset = [
     "pandas>=2.2,<3",
     "numpy>=2,<3",
     "pandera>=0.20",
@@ -26,6 +31,7 @@ dev = [
 ]
 # Dependencies of the pipeline stages and CLIs; not needed to use the library.
 pipeline = [
+    "os-institutions[dataset]",
     "typer>=0.9.0",
     "requests>=2.24.0,<3",
     "loguru>=0.7.0,<0.8",
