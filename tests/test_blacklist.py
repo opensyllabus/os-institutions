@@ -92,3 +92,12 @@ def test_apply_blacklists_excludes_by_each_file_and_identifier(tmp_path):
     # with a missing identifier that match nothing are retained.
     assert out.unitid.tolist() == [2, pd.NA, 3]
     assert out.ror_id.tolist() == ['y', pd.NA, pd.NA]
+
+
+def test_dallas_district_is_kept_as_dallas_college():
+    # ROR's district record merges with IPEDS Dallas College (unitid 224615);
+    # blacklisting either id would drop Dallas College itself.
+    bl = load_blacklist()
+
+    assert not bl.ror_id.isin(['034pm2g80']).any()
+    assert not bl.unitid.isin([224615]).any()

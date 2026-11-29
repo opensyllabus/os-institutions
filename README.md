@@ -302,6 +302,16 @@ reason, as CSV; `--no-write` only reports. Review the diff of `extra_unitids.csv
 Rows that are dropped from the dataset at build time are documented in
 [`os_institutions/data/blacklists/README.md`](./os_institutions/data/blacklists/README.md).
 
+### Extra names and display names
+
+[`extra_names.csv`](./os_institutions/data/extra_names.csv) (`ror_id,name,notes`)
+adds names the matcher resolves to an institution, such as the campuses of a
+district that is kept as one record (Dallas College) or abbreviations the
+normalizer does not expand (`L.A. Harbor College`). A name that already belongs
+to another institution still resolves to that one. [`preferred_names.csv`](./os_institutions/data/preferred_names.csv)
+replaces the dataset `name` of a ROR record (ROR names the Dallas district;
+the dataset says Dallas College). The ROR name stays in the matcher names.
+
 ## Institution matcher
 
 ### URL keys

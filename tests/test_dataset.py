@@ -6,6 +6,8 @@ from os_institutions.dataset import (
     get_country_code,
     get_enrollment,
     get_extra_enrollment,
+    get_extra_names,
+    get_preferred_names,
     get_state,
     get_state_code,
     get_url,
@@ -157,3 +159,22 @@ def test_combine_url_lists_dedupes_in_stable_order():
     assert res == ['http://b/', 'http://a/', 'http://c/']
     assert combine_url_lists(pd.NA, pd.NA) is pd.NA
     assert combine_url_lists(['http://a/'], pd.NA) == ['http://a/']
+
+
+def test_get_extra_names_groups_names_by_ror_id():
+    df = pd.DataFrame({'ror_id': ['034pm2g80', '028nyzb21', 'other']})
+
+    res = get_extra_names(df)
+
+    assert 'Richland College' in res[0]
+    assert res[1] == ['L.A. Harbor College']
+    assert pd.isna(res[2])
+
+
+def test_get_preferred_names_overrides_the_dallas_district():
+    df = pd.DataFrame({'ror_id': ['034pm2g80', 'other']})
+
+    res = get_preferred_names(df)
+
+    assert res[0] == 'Dallas College'
+    assert pd.isna(res[1])
