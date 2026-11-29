@@ -114,6 +114,10 @@ task docker:dag                    # show the DAG
 task docker:metrics                # compare stage metrics with git HEAD
 ```
 
+Runs record the `os-institutions` version installed in the image, so after a
+version bump rebuild the image first: `task docker:repro` stops when the image
+and `pyproject.toml` disagree.
+
 DVC needs git, so run it from a clone (inside a `git worktree`, the main
 repository's `.git` also has to be mounted into the container).
 
@@ -202,7 +206,8 @@ Bump `version` in `pyproject.toml`, merge, and check out the merged commit
 `version` and does not exist yet, takes `matcher.json.gz`,
 `institutions.parquet` and the six source files from `artifacts/`, writes
 `manifest.json` and `SHA256SUMS`, and creates the release. It stops if a source
-file is missing. Pass `-- --assets DIR --sources-file FILE` to release files
+file is missing, or if the latest `dataset` or `matcher` run was made with another
+`os-institutions` version than the tag (the source runs may keep an earlier one). Pass `-- --assets DIR --sources-file FILE` to release files
 built elsewhere (`DIR` holds `matcher.json.gz`, `institutions.parquet` and the
 six source files by their asset names); the JSON file becomes `sources` in the
 manifest. No workflow runs on the release; CI has already run on the merged PR.
