@@ -1,0 +1,30 @@
+{
+  "duration_seconds": 20.1,
+  "error": null,
+  "finished_at": "2026-11-29T18:35:21+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "8431017c04475d0962b320f60ea25ebd576fba03"
+  },
+  "inputs": {
+    "artifacts/dataset/institutions.parquet": "c6fa948a85b29852b0b574e427ba0149b96fc451ac4601a26875c5ed50227b85"
+  },
+  "outputs": {
+    "artifacts/matcher/matcher.json.gz": "37525d038bb4a81d459b724da95fab9a3951717baa7e5fc6d7ecf6de66fc8596"
+  },
+  "packages": {
+    "loguru": "0.7.3",
+    "numpy": "2.5.5",
+    "os-institutions": "1.1.3",
+    "pandas": "2.3.3",
+    "pandera": "0.36.0",
+    "pyarrow": "25.0.1",
+    "requests": "2.34.2"
+  },
+  "params": {},
+  "python": "3.14.10",
+  "source": {},
+  "stage": "matcher",
+  "started_at": "2026-11-29T18:35:01+00:00",
+  "status": "ok"
+}

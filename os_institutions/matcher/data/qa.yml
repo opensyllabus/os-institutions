@@ -3,11 +3,10 @@ url: http://www.alamo.edu/
 source_url:
 email:
 school_name:
-institution: Alamo Colleges
+institution:
 reason:
-  - aggregation
-  - 2.7
-explain: All Alamo Colleges are canonicalized to Alamo Colleges
+  - district
+explain: The Alamo Colleges district is blacklisted, so its bare domain matches nothing; each college has its own record.
 ---
 url: http://www.alamo.edu/nlc/
 source_url:
@@ -179,10 +178,10 @@ url: http://alamo.edu/
 source_url:
 email:
 school_name:
-institution: Alamo Colleges
+institution:
 reason:
   - test_matcher.py
-explain: The Alamo Colleges domain matches the aggregate institution.
+explain: The Alamo Colleges district is blacklisted, so the bare domain matches nothing.
 ---
 url: http://www.alamo.edu/nlc/
 source_url:
@@ -191,7 +190,7 @@ school_name:
 institution: Northeast Lakeview College
 reason:
   - test_matcher.py
-explain: An exact campus URL matches the campus rather than the aggregate Alamo Colleges.
+explain: An exact campus URL matches the campus rather than the blacklisted Alamo Colleges district.
 ---
 url: http://www.harvard.edu
 source_url:
@@ -291,3 +290,30 @@ institution:
 reason:
   -
 explain:
+---
+url: http://www.alamo.edu/
+source_url:
+email:
+school_name: San Antonio College
+institution: San Antonio College
+reason:
+  - district
+explain: A college name under the district domain matches the college.
+---
+url: https://curricunet.com/SMCCCD/search/course/
+source_url:
+email:
+school_name: College of San Mateo
+institution: College of San Mateo
+reason:
+  - district
+explain: The San Mateo County CCD is blacklisted, so a name under the district's curricunet path matches the college.
+---
+url: https://curricunet.com/SMCCCD/search/course/
+source_url:
+email:
+school_name:
+institution:
+reason:
+  - district
+explain: The San Mateo County CCD is blacklisted, so its curricunet path alone matches nothing.
