@@ -198,6 +198,9 @@ def load_dataset(
     """The institutions dataset of a release, or of a local parquet file,
     checked against the dataset schema."""
     try:
+        # pyarrow is only imported by pandas when it reads the parquet file
+        import pyarrow  # noqa: F401
+
         from os_institutions import loader
     except ImportError as e:
         raise ImportError(

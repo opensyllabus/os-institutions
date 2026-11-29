@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -269,3 +270,15 @@ def test_public_names():
 def test_load_the_converted_v28_matcher():
     matcher = os_institutions.load_matcher(path=V28)
     assert len(matcher.institutions) > 1000
+
+
+@pytest.mark.parametrize('missing', ['pandas', 'pandera', 'pyarrow'])
+def test_load_dataset_names_the_extra_when_a_dependency_is_missing(
+    missing, monkeypatch, tmp_path
+):
+    monkeypatch.setitem(sys.modules, missing, None)
+    # Force `loader` to be imported again, so it sees the missing module.
+    monkeypatch.delitem(sys.modules, 'os_institutions.loader', raising=False)
+    monkeypatch.delattr(os_institutions, 'loader', raising=False)
+    with pytest.raises(ImportError, match=r'os-institutions\[dataset\]'):
+        release.load_dataset(path=tmp_path / 'institutions.parquet')
