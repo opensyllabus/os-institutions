@@ -76,10 +76,13 @@ def process(run, inputs):
     # Add extra URLs
     df['extra_match_urls'] = get_extra_match_urls(df)
     df['extra_prefix_urls'] = get_extra_prefix_urls(df)
+    df['extra_names'] = get_extra_names(df)
 
     # Canonicalize metadata in the order of ROR -> IPEDS -> Wikidata.
     df['city'] = df['ror_city'].combine_first(df['ipeds_city'])
-    df['name'] = df['ror_name'].combine_first(df['ipeds_instnm'])
+    df['name'] = get_preferred_names(df).combine_first(
+        df['ror_name'].combine_first(df['ipeds_instnm'])
+    )
 
     # ROR coordinates are demoted due to poor precision.
     df["lat"] = (
@@ -275,6 +278,19 @@ def get_extra_match_urls(df):
     return extra_urls
 
 
+def get_extra_names(df):
+    """Extra names to match, such as the campuses of a merged district."""
+    extra = pd.read_csv(DATA_DIR / 'extra_names.csv')[['ror_id', 'name']]
+    names = extra.groupby('ror_id')['name'].agg(list)
+    return df['ror_id'].map(names)
+
+
+def get_preferred_names(df):
+    """Display names that replace the ROR name, keyed by ROR id."""
+    preferred = pd.read_csv(DATA_DIR / 'preferred_names.csv')
+    return df['ror_id'].map(preferred.set_index('ror_id')['name'])
+
+
 def get_extra_prefix_urls(df):
     """Get extra prefix URLs for institution matching."""
     ror_extra = read_yaml(
@@ -464,6 +480,8 @@ def yield_names(x):
         yield from filter(not_none, x.wikidata_labels)
     if not_na(x.ipeds_ialias):
         yield from x.ipeds_ialias
+    if not_na(x.extra_names):
+        yield from x.extra_names
 
 
 def get_urls(x):

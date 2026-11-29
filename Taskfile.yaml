@@ -106,6 +106,12 @@ tasks:
         --platform linux/amd64
         -v $(pwd):/opt/os-institutions
         os_institutions:dvc
+        uv run python scripts/check_image_version.py
+      - >
+        docker run --rm
+        --platform linux/amd64
+        -v $(pwd):/opt/os-institutions
+        os_institutions:dvc
         uv run dvc repro {{.CLI_ARGS}}
 
   docker:dag:

@@ -38,6 +38,19 @@ run() {
 
 pkg_version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -n1)
 [[ $pkg_version == "$version" ]] || { echo "pyproject.toml version is $pkg_version, not $version." >&2; exit 1; }
+# The dataset and matcher are built for this release, so their runs must have
+# been made with its version (the sources may come from an earlier release and
+# keep that version). Skipped for files built elsewhere.
+if [[ -z $assets_dir ]]; then
+  for s in dataset matcher; do
+    run_json=$(for f in runs/*-"$s"/run.json; do
+      [[ -f $f ]] && jq -e '.status == "ok"' "$f" >/dev/null && echo "$f"
+    done | sort | tail -n1)
+    [[ -n $run_json ]] || { echo "No successful $s run in runs/; run the pipeline first." >&2; exit 1; }
+    built=$(jq -r '.packages["os-institutions"]' "$run_json")
+    [[ $built == "$version" ]] || { echo "$run_json was built with os-institutions $built, not $version; rebuild the image (task docker:build:dvc) and rerun that stage." >&2; exit 1; }
+  done
+fi
 normalizer=$(sed -n 's|.*os-normalizer @ git+[^@]*@v\([0-9][^"]*\)".*|\1|p' pyproject.toml | head -n1)
 [[ -n $normalizer ]] || { echo "Could not read the os-normalizer pin from pyproject.toml." >&2; exit 1; }
 
@@ -103,7 +116,7 @@ else
     /^    params:/ { in_params = 1; next }
     /^    [a-z]+:/ { in_params = 0 }
     in_params && /^        [a-z_.]+:/ { key = $1; sub(/:$/, "", key); gsub(/\047/, "", $2); print key, $2 }
-  ' dvc.lock | jq -Rn '[inputs | split(" ") | {key: .[0], value: (.[1] | try tonumber catch .)}] | from_entries' >"$work/params.json"
+  ' dvc.lock | jq -Rn '[inputs | split(" ") | {key: .[0], value: (.[1] as $v | $v | try tonumber catch $v)}] | from_entries' >"$work/params.json"
   jq --slurpfile params "$work/params.json" '. + {params: $params[0]}' "$work/sources.json" >"$work/sources+params.json"
   mv "$work/sources+params.json" "$work/sources.json"
 fi

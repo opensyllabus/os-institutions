@@ -21,13 +21,13 @@ stages:
       size: 5373466
     - path: os_institutions/data
       hash: md5
-      md5: ba25ce08adb88bc829c7ac2a06dbbe28.dir
-      size: 198467
-      nfiles: 24
+      md5: 9f3070cb0d0017c0d8d7d395e683fdab.dir
+      size: 199841
+      nfiles: 26
     - path: os_institutions/dataset.py
       hash: md5
-      md5: 4edfebea562fa8d223d22a3fecf65e54
-      size: 13779
+      md5: d764fa180820bcec430c1850afb6358b
+      size: 14432
     - path: os_institutions/schema_model.py
       hash: md5
       md5: 1ccf71d27b7cb9387a44be78057f2deb
@@ -35,19 +35,19 @@ stages:
     outs:
     - path: artifacts/dataset/institutions.parquet
       hash: md5
-      md5: b90c8fdb51fd13538eae86660997b78c
-      size: 10580387
+      md5: e7c264f243013fa272218e5e486955bd
+      size: 10576259
     - path: metrics/dataset.json
       hash: md5
-      md5: d9b952eafcc890be37babb1bf3b6f5a2
+      md5: 8ad2c70137c242c1b358950baaf84b8f
       size: 34
   matcher:
     cmd: python -m os_institutions.matcher.build
     deps:
     - path: artifacts/dataset/institutions.parquet
       hash: md5
-      md5: b90c8fdb51fd13538eae86660997b78c
-      size: 10580387
+      md5: e7c264f243013fa272218e5e486955bd
+      size: 10576259
     - path: os_institutions/matcher/build.py
       hash: md5
       md5: e4fc8289b9fc76a83012f181a411886d
@@ -58,16 +58,16 @@ stages:
       size: 2490
     - path: uv.lock
       hash: md5
-      md5: ecee06ddb2f4d11ded791b221e991e10
+      md5: a33ef1f8f4c5aa35c23791938284fda3
       size: 760180
     outs:
     - path: artifacts/matcher/matcher.json.gz
       hash: md5
-      md5: 1df37a6353865d3c53bd71891d428c7b
-      size: 7352954
+      md5: dd4994e35e317953c93fe48c46e0bffa
+      size: 7353409
     - path: metrics/matcher.json
       hash: md5
-      md5: e8db7c34fce5e4b7cd0bdc5360d80ffa
+      md5: 411e5e8ffc782bae97a1def0c954705c
       size: 52
   ror_dist:
     cmd: python -m os_institutions.sources.ror_dist build

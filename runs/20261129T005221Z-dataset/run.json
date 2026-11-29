@@ -1,0 +1,33 @@
+{
+  "duration_seconds": 3.0,
+  "error": null,
+  "finished_at": "2026-11-29T00:52:24+00:00",
+  "git": {
+    "dirty": null,
+    "sha": null
+  },
+  "inputs": {
+    "artifacts/ipeds/ipeds.parquet": "2b8df49da59e836bb3d6b2357da97232553e8613fcf985ed2297c2dc1c908983",
+    "artifacts/ror/ror.parquet": "5c14f197b4ab7157e54219bf19e8ba487e0eeeb45229ef7184807a82598c6f72",
+    "artifacts/wikidata/wikidata.parquet": "988478ca1d7b6be276329cb11671efb66c54ca75769b228c0356c52d261812a6",
+    "artifacts/wikipedia/wikipedia.parquet": "01a39ae1072aa87816ba33017976f4fef49f2ea4f9fbc6b821853f8172a1f39a"
+  },
+  "outputs": {
+    "artifacts/dataset/institutions.parquet": "5b29cfd432ed0a99aeb05df4f226554ea4dba1f8d14b18d54a60e6930267ae25"
+  },
+  "packages": {
+    "loguru": "0.7.3",
+    "numpy": "2.5.5",
+    "os-institutions": "1.1.2",
+    "pandas": "2.3.3",
+    "pandera": "0.36.0",
+    "pyarrow": "25.0.1",
+    "requests": "2.34.2"
+  },
+  "params": {},
+  "python": "3.14.10",
+  "source": {},
+  "stage": "dataset",
+  "started_at": "2026-11-29T00:52:21+00:00",
+  "status": "ok"
+}
