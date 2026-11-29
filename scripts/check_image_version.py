@@ -5,10 +5,12 @@ version (runs.package_versions), so after a version bump a stale image would
 stamp new datasets with the previous version. Run it in the image:
   uv run python scripts/check_image_version.py
 """
+
 import sys
-import tomllib
 from importlib import metadata
 from pathlib import Path
+
+import tomllib
 
 pyproject = Path(__file__).resolve().parent.parent / 'pyproject.toml'
 wanted = tomllib.loads(pyproject.read_text())['project']['version']
