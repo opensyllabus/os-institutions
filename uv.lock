@@ -1895,10 +1895,14 @@ name = "os-institutions"
 version = "1.1.1"
 source = { editable = "." }
 dependencies = [
+    { name = "os-normalizer" },
+]
+
+[package.optional-dependencies]
+dataset = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "os-normalizer" },
     { name = "pandas" },
     { name = "pandera" },
     { name = "pyarrow" },
@@ -1909,6 +1913,7 @@ dependencies = [
 dev = [
     { name = "addict" },
     { name = "loguru" },
+    { name = "os-institutions", extra = ["dataset"] },
     { name = "pytest" },
     { name = "pytest-mock" },
     { name = "requests" },
@@ -1923,6 +1928,7 @@ dvc = [
 pipeline = [
     { name = "addict" },
     { name = "loguru" },
+    { name = "os-institutions", extra = ["dataset"] },
     { name = "requests" },
     { name = "sparqlwrapper" },
     { name = "tqdm" },
@@ -1931,18 +1937,20 @@ pipeline = [
 
 [package.metadata]
 requires-dist = [
-    { name = "numpy", specifier = ">=2,<3" },
+    { name = "numpy", marker = "extra == 'dataset'", specifier = ">=2,<3" },
     { name = "os-normalizer", git = "https://github.com/opensyllabus/os-normalizer.git?rev=v0.1.2" },
-    { name = "pandas", specifier = ">=2.2,<3" },
-    { name = "pandera", specifier = ">=0.20" },
-    { name = "pyarrow", specifier = ">=17" },
-    { name = "pyyaml", specifier = ">=6.0,<7" },
+    { name = "pandas", marker = "extra == 'dataset'", specifier = ">=2.2,<3" },
+    { name = "pandera", marker = "extra == 'dataset'", specifier = ">=0.20" },
+    { name = "pyarrow", marker = "extra == 'dataset'", specifier = ">=17" },
+    { name = "pyyaml", marker = "extra == 'dataset'", specifier = ">=6.0,<7" },
 ]
+provides-extras = ["dataset"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "addict", specifier = ">=2.3.0,<3" },
     { name = "loguru", specifier = ">=0.7.0,<0.8" },
+    { name = "os-institutions", extras = ["dataset"] },
     { name = "pytest", specifier = ">=7.4.0,<8" },
     { name = "pytest-mock", specifier = ">=3.7.0,<4" },
     { name = "requests", specifier = ">=2.24.0,<3" },
@@ -1955,6 +1963,7 @@ dvc = [{ name = "dvc", specifier = "==3.67.1" }]
 pipeline = [
     { name = "addict", specifier = ">=2.3.0,<3" },
     { name = "loguru", specifier = ">=0.7.0,<0.8" },
+    { name = "os-institutions", extras = ["dataset"] },
     { name = "requests", specifier = ">=2.24.0,<3" },
     { name = "sparqlwrapper", specifier = ">=1.8.5,<2" },
     { name = "tqdm", specifier = ">=4.66.1,<5" },

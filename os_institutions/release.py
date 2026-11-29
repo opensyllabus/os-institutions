@@ -197,7 +197,14 @@ def load_dataset(
 ):
     """The institutions dataset of a release, or of a local parquet file,
     checked against the dataset schema."""
-    from os_institutions import loader
+    try:
+        from os_institutions import loader
+    except ImportError as e:
+        raise ImportError(
+            'load_dataset() needs the dataset extra: '
+            'pip install "os-institutions[dataset] @ git+https://github.com/'
+            'opensyllabus/os-institutions.git"'
+        ) from e
 
     return loader.load(
         Path(path) if path else fetch('institutions.parquet', version)
