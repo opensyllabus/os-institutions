@@ -7,6 +7,7 @@ from os_institutions.dataset import (
     get_enrollment,
     get_extra_enrollment,
     get_extra_names,
+    get_image_url,
     get_preferred_names,
     get_state,
     get_state_code,
@@ -178,3 +179,37 @@ def test_get_preferred_names_overrides_the_dallas_district():
 
     assert res[0] == 'Dallas College'
     assert pd.isna(res[1])
+
+
+def test_get_image_url_keeps_only_logos_and_falls_back_to_wikidata():
+    df = pd.DataFrame(
+        {
+            'wikipedia_image_url': pd.array(
+                [
+                    'https://upload.wikimedia.org/a/Harvard_Logo.png',
+                    'https://upload.wikimedia.org/a/Campus_aerial.jpg',
+                    'https://upload.wikimedia.org/a/Quad.jpg',
+                    pd.NA,
+                    pd.NA,
+                ],
+                dtype='string',
+            ),
+            'wikidata_image': pd.array(
+                [
+                    'https://commons.wikimedia.org/a/Other_logo.svg',
+                    'https://commons.wikimedia.org/a/Coat_of_arms.svg',
+                    'https://commons.wikimedia.org/a/Library.jpg',
+                    'https://commons.wikimedia.org/a/Seal.png',
+                    pd.NA,
+                ],
+                dtype='string',
+            ),
+        }
+    )
+    assert get_image_url(df).tolist() == [
+        'https://upload.wikimedia.org/a/Harvard_Logo.png',
+        'https://commons.wikimedia.org/a/Coat_of_arms.svg',
+        pd.NA,
+        'https://commons.wikimedia.org/a/Seal.png',
+        pd.NA,
+    ]
