@@ -17,6 +17,9 @@ from os_institutions.utils import read_yaml, write_parquet
 
 app = typer.Typer()
 
+# Words in an image URL that mark it as a school logo (as best we can).
+LOGO_PATTERN = r'(?i)logo|seal|arms|coat|emblem|crest|shield|ensign|motto'
+
 
 @app.command()
 def build(
@@ -122,9 +125,7 @@ def process(run, inputs):
     df['description'] = df['wikipedia_description'].combine_first(
         df['wikidata_description']
     )
-    df['image_url'] = df['wikipedia_image_url'].combine_first(
-        df['wikidata_image']
-    )
+    df['image_url'] = get_image_url(df)
     df['wikipedia_url'] = df['ror_wikipedia_url']
 
     df = df.fillna(pd.NA)
@@ -437,6 +438,23 @@ def get_extra_enrollment(df, extra_file='extra_enrollment_data.csv'):
     ror_id = df[['ror_id']]
     ror_id = pd.merge(ror_id, extra, on='ror_id', how='left')
     return ror_id['extra_enrollment']
+
+
+def get_image_url(df):
+    """Wikipedia's image, else Wikidata's, keeping only school logos.
+
+    Both sources return any picture of the institution, often a campus photo.
+    Keep an image only if its URL names a logo, seal or similar (as best we
+    can), and fall back to the other source if the first is not one.
+    """
+    candidates = [df['wikipedia_image_url'], df['wikidata_image']]
+    image_url = pd.Series(pd.NA, index=df.index, dtype='string')
+    for candidate in candidates:
+        is_logo = candidate.astype('string').str.contains(
+            LOGO_PATTERN, regex=True, na=False
+        )
+        image_url = image_url.fillna(candidate.where(is_logo))
+    return image_url
 
 
 def get_enrollment(df):
