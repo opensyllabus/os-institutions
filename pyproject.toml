@@ -6,8 +6,10 @@ readme = "README.md"
 authors = [{ name = "Open Syllabus", email = "contact@opensyllabus.org" }]
 requires-python = ">=3.10"
 # What the library needs to load and use the matcher: no pandas or numpy.
+# os-normalizer is not on PyPI: the installing app supplies its source (a git
+# tag), so several 0.1.x releases can be used with this library.
 dependencies = [
-    "os-normalizer @ git+https://github.com/opensyllabus/os-normalizer.git@v0.1.2",
+    "os-normalizer>=0.1.2,<0.2",
 ]
 
 [project.optional-dependencies]
@@ -80,3 +82,7 @@ constraint-dependencies = [
     "pygit2>=1.19; python_full_version >= '3.11'",
     "numpy>=2.3; python_full_version >= '3.11'",
 ]
+
+# Where this repo's own environment gets os-normalizer; consumers don't inherit it.
+[tool.uv.sources]
+os-normalizer = { git = "https://github.com/opensyllabus/os-normalizer.git", tag = "v0.1.3" }
