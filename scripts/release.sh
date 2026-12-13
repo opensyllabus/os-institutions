@@ -51,8 +51,8 @@ if [[ -z $assets_dir ]]; then
     [[ $built == "$version" ]] || { echo "$run_json was built with os-institutions $built, not $version; rebuild the image (task docker:build:dvc) and rerun that stage." >&2; exit 1; }
   done
 fi
-normalizer=$(sed -n 's|.*os-normalizer @ git+[^@]*@v\([0-9][^"]*\)".*|\1|p' pyproject.toml | head -n1)
-[[ -n $normalizer ]] || { echo "Could not read the os-normalizer pin from pyproject.toml." >&2; exit 1; }
+normalizer=$(sed -n 's|^os-normalizer = {.*tag = "v\([0-9][^"]*\)".*|\1|p' pyproject.toml | head -n1)
+[[ -n $normalizer ]] || { echo "Could not read the os-normalizer tag from [tool.uv.sources] in pyproject.toml." >&2; exit 1; }
 
 sha=$(git rev-parse HEAD)
 if [[ -z ${DRY_RUN:-} ]]; then
